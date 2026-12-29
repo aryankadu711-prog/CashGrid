@@ -1,21 +1,15 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { PricesProvider } from '../context/PricesContext.jsx';
-import { formatPaise } from '../lib/money.js';
 import { Header } from './Header.jsx';
-import { SkipLink } from './SkipLink.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
-
-const pages = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/holdings', label: 'Holdings' },
-  { to: '/orders', label: 'Orders' },
-];
+import { MainNav } from './MainNav.jsx';
+import { SkipLink } from './SkipLink.jsx';
 
 // The frame around every logged-in page. <Outlet /> is where the page appears.
 export function MemberLayout() {
-  const { user, logOut } = useAuth();
+  const { logOut } = useAuth();
   const [error, setError] = useState('');
 
   async function handleLogOut() {
@@ -29,45 +23,33 @@ export function MemberLayout() {
 
   return (
     <PricesProvider>
-      <div className="min-h-screen bg-white text-slate-900">
+      {/* The padding on phones leaves room for the menu at the bottom. */}
+      <div className="min-h-screen pb-20 sm:pb-6">
         <SkipLink />
         <Header>
-          <button type="button" onClick={handleLogOut} className="font-medium text-slate-700 hover:text-slate-950">
+          <MainNav />
+          <button
+            type="button"
+            onClick={handleLogOut}
+            className="ml-auto font-medium whitespace-nowrap text-white/85 outline-offset-4 outline-white hover:text-white sm:ml-0"
+          >
             Log out
           </button>
         </Header>
 
-        <div className="border-b border-slate-200">
-          <div className="mx-auto flex max-w-5xl flex-wrap-reverse items-end justify-between gap-x-10 gap-y-3 px-6">
-            <nav aria-label="Main" className="flex gap-6">
-              {pages.map(({ to, label }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className="border-b-2 border-transparent py-3 font-medium text-slate-600 hover:text-slate-950 aria-[current=page]:border-emerald-700 aria-[current=page]:text-slate-950"
-                >
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
-              <LiveStatus />
-              <dl className="flex items-baseline gap-2">
-                <dt className="text-sm text-slate-600">Virtual cash</dt>
-                <dd className="font-semibold tabular-nums">{formatPaise(user.cashPaise)}</dd>
-              </dl>
-            </div>
-          </div>
-        </div>
-
-        <main id="content" className="mx-auto max-w-5xl px-6 pt-8 pb-16">
+        <main id="content">
           {error && (
-            <p role="alert" className="mb-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">
+            <p role="alert" className="bg-down-soft px-4 py-3 text-center text-down">
               {error}
             </p>
           )}
           <Outlet />
         </main>
+
+        <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-5 text-sm text-muted sm:px-8">
+          <p>Prices are simulated and are not real market prices.</p>
+          <LiveStatus />
+        </footer>
       </div>
     </PricesProvider>
   );

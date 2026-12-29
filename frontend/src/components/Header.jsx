@@ -1,13 +1,15 @@
-import { Link } from 'react-router';
+import { Logo } from './Logo.jsx';
+import { ThemeSwitch } from './ThemeSwitch.jsx';
 
+// The blue bar at the top of every page. children are the links, which differ per layout.
 export function Header({ children }) {
   return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-5">
-      <Link to="/" className="flex items-center gap-2.5">
-        <img src="/favicon.svg" alt="" className="size-7" />
-        <span className="text-lg font-semibold">CashGrid</span>
-      </Link>
-      <nav className="flex items-center gap-5">{children}</nav>
+    <header className="bg-brand text-white">
+      <div className="mx-auto flex max-w-6xl items-center gap-x-5 px-4 py-4 sm:gap-x-7 sm:px-8">
+        <Logo />
+        {children}
+        <ThemeSwitch />
+      </div>
     </header>
   );
 }

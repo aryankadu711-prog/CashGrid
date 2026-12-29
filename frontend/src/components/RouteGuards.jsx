@@ -8,13 +8,13 @@ export function MembersOnly() {
   const { status, user, checkSession } = useAuth();
 
   if (status === 'loading') {
-    return <p role="status" className="p-6 text-slate-600">Loading…</p>;
+    return <p role="status" className="p-6 text-muted">Loading…</p>;
   }
   if (status === 'error') {
     return (
-      <div role="alert" className="p-6 text-slate-700">
+      <div role="alert" className="p-6 text-muted">
         <p>We could not load your account.</p>
-        <button type="button" onClick={checkSession} className="mt-3 font-medium text-emerald-700 underline">
+        <button type="button" onClick={checkSession} className="mt-3 font-medium text-link underline">
           Try again
         </button>
       </div>

@@ -17,7 +17,7 @@ export function Pricing() {
     >
       <section>
         <h2 className="text-xl font-semibold">What you get</h2>
-        <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-700 marker:text-emerald-700">
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-muted marker:text-link">
           {included.map((item) => (
             <li key={item}>{item}</li>
           ))}

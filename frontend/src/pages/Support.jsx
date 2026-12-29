@@ -28,19 +28,19 @@ const questions = [
 export function Support() {
   return (
     <TextPage title="Support" intro="Answers to common questions about CashGrid.">
-      <div className="border-t border-slate-200">
+      <div className="border-t border-line">
         {questions.map(({ question, answer }) => (
-          <details key={question} className="border-b border-slate-200 py-4">
+          <details key={question} className="border-b border-line py-4">
             <summary className="cursor-pointer font-medium">{question}</summary>
-            <p className="mt-3 text-slate-700">{answer}</p>
+            <p className="mt-3 text-muted">{answer}</p>
           </details>
         ))}
       </div>
       <section>
         <h2 className="text-xl font-semibold">Found a problem?</h2>
-        <p className="mt-3 text-slate-700">
+        <p className="mt-3 text-muted">
           Describe it in{' '}
-          <a href={`${REPO_URL}/issues`} className="font-medium text-emerald-700 underline">
+          <a href={`${REPO_URL}/issues`} className="font-medium text-link underline">
             a GitHub issue
           </a>
           . Issues are public, so please leave out your email and password.

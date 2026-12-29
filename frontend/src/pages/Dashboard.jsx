@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { AccountSummary } from '../components/AccountSummary.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
-import { StockList } from '../components/StockList.jsx';
-import { Watchlist } from '../components/Watchlist.jsx';
+import { PageCard, PageTop } from '../components/Page.jsx';
+import { StockPanel } from '../components/StockPanel.jsx';
+import { StockPicker } from '../components/StockPicker.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
+import { useApi } from '../hooks/useApi.js';
 import { useMarket } from '../hooks/useMarket.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
@@ -13,46 +16,75 @@ export function Dashboard() {
   usePageTitle('Dashboard');
   const { user } = useAuth();
   const market = useMarket();
+  const account = useApi('/holdings');
   const { withLivePrice } = usePrices();
+  const [symbol, setSymbol] = useState(null); // the stock the user chose
   const [order, setOrder] = useState(null); // the order window that is open
   const [done, setDone] = useState(null); // the last finished order
+  const panel = useRef(null);
 
   const stocks = market.stocks.map(withLivePrice);
+  const holdings = (account.data?.holdings ?? []).map(withLivePrice);
 
   // The watchlist holds symbols, so look up the stock for each one.
   const watchedStocks = market.watched
-    .map((symbol) => stocks.find((stock) => stock.symbol === symbol))
+    .map((item) => stocks.find((stock) => stock.symbol === item))
     .filter(Boolean);
 
-  const buy = (stock) => setOrder({ stock, side: 'BUY' });
+  // Until the user chooses a stock, show the first one.
+  const chosen = stocks.find((stock) => stock.symbol === symbol) ?? watchedStocks[0] ?? stocks[0];
+  const isWatched = market.watched.includes(chosen?.symbol);
+
+  function choose(newSymbol) {
+    setSymbol(newSymbol);
+    // On small screens the chart is above the list, so go up to it.
+    if (window.innerWidth < 1024) panel.current.scrollIntoView({ block: 'start' });
+  }
 
   return (
     <>
-      <OrderDone order={done} />
-      {market.error && (
-        <p role="alert" className="mb-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">
-          {market.error}
-        </p>
-      )}
+      <PageTop>
+        <OrderDone order={done} />
+        <AccountSummary
+          status={account.status}
+          holdings={holdings}
+          cashPaise={user.cashPaise}
+          onRetry={account.reload}
+        />
+      </PageTop>
 
-      <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">Hello, {user.name}</h1>
-      <p className="mt-2 text-slate-600">Prices are simulated and are not real market prices.</p>
+      <PageCard>
+        {market.error && (
+          <p role="alert" className="m-4 rounded-lg bg-down-soft px-4 py-3 text-down">
+            {market.error}
+          </p>
+        )}
+        <LoadStatus status={market.status} what="stocks" onRetry={market.reload} />
 
-      <LoadStatus status={market.status} what="stocks" onRetry={market.reload} />
-
-      {market.status === 'ready' && (
-        <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-2">
-          <Watchlist stocks={watchedStocks} saving={market.saving} onRemove={market.unwatch} onBuy={buy} />
-          <StockList
-            stocks={stocks}
-            watched={market.watched}
-            saving={market.saving}
-            onAdd={market.watch}
-            onRemove={market.unwatch}
-            onBuy={buy}
-          />
-        </div>
-      )}
+        {market.status === 'ready' && chosen && (
+          <div className="grid grid-cols-1 lg:grid-cols-[22rem_1fr]">
+            <div ref={panel} className="min-w-0 lg:order-last">
+              {/* key makes React start fresh with each stock, so an old chart never shows. */}
+              <StockPanel
+                key={chosen.symbol}
+                stock={chosen}
+                isWatched={isWatched}
+                busy={market.saving.includes(chosen.symbol)}
+                onToggleWatch={() => (isWatched ? market.unwatch : market.watch)(chosen.symbol)}
+                onBuy={() => setOrder({ stock: chosen, side: 'BUY' })}
+              />
+            </div>
+            <div className="flex flex-col border-t border-line lg:h-[33rem] lg:border-t-0 lg:border-r">
+              <StockPicker
+                stocks={stocks}
+                watchedStocks={watchedStocks}
+                chosen={chosen.symbol}
+                onChoose={choose}
+              />
+            </div>
+          </div>
+        )}
+      </PageCard>
 
       {order && (
         <OrderDialog
@@ -61,6 +93,7 @@ export function Dashboard() {
           onDone={(finished) => {
             setDone(finished);
             window.scrollTo(0, 0);
+            account.refresh(); // so the account value includes the new shares
           }}
         />
       )}

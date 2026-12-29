@@ -1,0 +1,95 @@
+import { useState } from 'react';
+import { formatPaise } from '../lib/money.js';
+import { Change, changeOf } from './Change.jsx';
+
+const tabs = ['Watchlist', 'Rising', 'Falling', 'All'];
+
+// Chooses which stocks to list. Searching always looks through all of them.
+function pickStocks({ stocks, watchedStocks, tab, text }) {
+  if (text) {
+    return stocks.filter(
+      (stock) => stock.symbol.toLowerCase().includes(text) || stock.name.toLowerCase().includes(text),
+    );
+  }
+  if (tab === 'Watchlist') return watchedStocks;
+  if (tab === 'Rising') {
+    return stocks.filter((stock) => changeOf(stock) > 0).sort((a, b) => changeOf(b) - changeOf(a));
+  }
+  if (tab === 'Falling') {
+    return stocks.filter((stock) => changeOf(stock) < 0).sort((a, b) => changeOf(a) - changeOf(b));
+  }
+  return stocks;
+}
+
+// The list on the left of the dashboard. Choosing a stock shows it in StockPanel.
+export function StockPicker({ stocks, watchedStocks, chosen, onChoose }) {
+  const [tab, setTab] = useState(watchedStocks.length > 0 ? 'Watchlist' : 'All');
+  const [search, setSearch] = useState('');
+
+  const text = search.trim().toLowerCase();
+  const list = pickStocks({ stocks, watchedStocks, tab, text });
+
+  return (
+    <section aria-label="Stocks" className="flex min-h-0 flex-col p-3 sm:p-4">
+      <input
+        type="search"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        aria-label="Search stocks"
+        placeholder="Search all stocks"
+        className="w-full rounded-lg bg-soft px-3 py-2.5 placeholder:text-muted focus:outline-2 focus:outline-link"
+      />
+
+      <div role="group" aria-label="Show" className="mt-3 mb-2 flex justify-between px-1 sm:justify-start sm:gap-5 sm:px-3">
+        {tabs.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={!text && tab === name}
+            onClick={() => {
+              setTab(name);
+              setSearch('');
+            }}
+            className="border-b-2 border-transparent py-1.5 text-muted outline-link hover:text-ink aria-pressed:border-link aria-pressed:font-semibold aria-pressed:text-ink"
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
+      {list.length === 0 && (
+        <p role="status" className="px-3 py-4 text-muted wrap-anywhere">
+          {text
+            ? `No stocks match “${search.trim()}”.`
+            : tab === 'Watchlist'
+              ? 'Open a stock from the All tab and select its star to keep it here.'
+              : `No stocks are ${tab.toLowerCase()} right now.`}
+        </p>
+      )}
+
+      <ul className="min-h-0 overflow-y-auto">
+        {list.map((stock) => (
+          <li key={stock.symbol}>
+            <button
+              type="button"
+              onClick={() => onChoose(stock.symbol)}
+              aria-current={stock.symbol === chosen}
+              className="flex w-full items-center justify-between gap-4 rounded-xl px-3 py-2.5 text-left -outline-offset-2 outline-link hover:bg-soft aria-current:bg-picked"
+            >
+              <span className="min-w-0">
+                <span className="block font-semibold">{stock.symbol}</span>
+                <span className="block truncate text-sm text-muted">{stock.name}</span>
+              </span>
+              <span className="text-right tabular-nums">
+                <span className="block">{formatPaise(stock.pricePaise)}</span>
+                <span className="block text-sm">
+                  <Change stock={stock} />
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

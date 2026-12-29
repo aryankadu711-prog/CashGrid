@@ -49,7 +49,7 @@ export function App() {
           <Route
             path="/stocks/:symbol"
             element={
-              <Suspense fallback={<p role="status" className="text-slate-600">Loading stock…</p>}>
+              <Suspense fallback={<p role="status" className="text-muted">Loading stock…</p>}>
                 <StockDetails />
               </Suspense>
             }

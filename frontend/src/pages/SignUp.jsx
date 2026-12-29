@@ -27,7 +27,7 @@ export function SignUp() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-emerald-700 underline">
+          <Link to="/login" className="font-medium text-link underline">
             Log in
           </Link>
         </>
