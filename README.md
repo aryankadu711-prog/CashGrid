@@ -2,7 +2,7 @@
 
 A paper-trading app: practise buying and selling stocks with virtual money and simulated prices. Built with MongoDB, Express, React and Node.js.
 
-**Status:** early development. People can sign up, browse and search stocks, and keep a watchlist. Buying and selling comes next.
+**Status:** early development. People can sign up, search stocks, keep a watchlist, buy and sell with virtual cash, and see their holdings and orders. Live prices come next.
 
 ## Run it on your computer
 
