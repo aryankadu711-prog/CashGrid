@@ -1,0 +1,24 @@
+import { Watchlist } from '../models/watchlist.model.js';
+import { findStock } from './stock.service.js';
+
+export async function getSymbols(userId) {
+  // populate swaps each stock id for the stock itself
+  const watchlist = await Watchlist.findOne({ user: userId }).populate('stocks', 'symbol');
+  return watchlist?.stocks.map((stock) => stock.symbol) ?? [];
+}
+
+export async function addStock(userId, symbol) {
+  const stock = await findStock(symbol);
+  // $addToSet skips a stock that is already there.
+  // upsert creates the watchlist the first time.
+  await Watchlist.updateOne(
+    { user: userId },
+    { $addToSet: { stocks: stock._id } },
+    { upsert: true },
+  );
+}
+
+export async function removeStock(userId, symbol) {
+  const stock = await findStock(symbol);
+  await Watchlist.updateOne({ user: userId }, { $pull: { stocks: stock._id } });
+}

@@ -7,8 +7,8 @@ services:
     region: singapore
     branch: main
     autoDeployTrigger: checksPass
-    buildCommand: npm ci && npm run build
-    startCommand: node server/src/index.js
+    buildCommand: npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend
+    startCommand: node backend/server.js
     healthCheckPath: /api/health
     envVars:
       - key: MONGODB_URI
