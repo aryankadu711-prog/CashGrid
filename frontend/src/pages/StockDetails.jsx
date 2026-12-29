@@ -9,6 +9,11 @@ import { useApi } from '../hooks/useApi.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
 
+const chartKinds = [
+  { kind: 'line', label: 'Line' },
+  { kind: 'candles', label: 'Candles' },
+];
+
 // key makes React start fresh when the address changes to another stock.
 export function StockDetails() {
   const { symbol } = useParams();
@@ -19,6 +24,7 @@ function Details({ symbol }) {
   usePageTitle(symbol);
   const { status, data, reload } = useApi(`/stocks/${encodeURIComponent(symbol)}/history`);
   const { withLivePrice } = usePrices();
+  const [chartKind, setChartKind] = useState('line');
   const [order, setOrder] = useState(null);
   const [done, setDone] = useState(null);
 
@@ -62,8 +68,31 @@ function Details({ symbol }) {
       </div>
 
       <section aria-labelledby="chart-heading" className="mt-8">
-        <h2 id="chart-heading" className="mb-3 text-xl font-semibold">Price history</h2>
-        <StockChart points={data.points} pricePaise={stock.pricePaise} />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="chart-heading" className="text-xl font-semibold">Price history</h2>
+          <div role="group" aria-label="Chart type" className="flex rounded-lg border border-slate-300 p-0.5">
+            {chartKinds.map(({ kind, label }) => (
+              <button
+                key={kind}
+                type="button"
+                aria-pressed={chartKind === kind}
+                onClick={() => setChartKind(kind)}
+                className={`rounded-md px-3 py-1 text-sm font-medium ${
+                  chartKind === kind ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <StockChart points={data.points} pricePaise={stock.pricePaise} kind={chartKind} />
+        {chartKind === 'candles' && (
+          <p className="mt-2 text-sm text-slate-600">
+            Each candle is 15 minutes. Green means the price rose, red means it fell. The thin lines
+            show the highest and lowest price.
+          </p>
+        )}
         {/* The same facts as text, for people who can't see the chart. */}
         <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
           <div>
