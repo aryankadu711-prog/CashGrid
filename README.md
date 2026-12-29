@@ -15,7 +15,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **Accounts:** sign up and log in, with ₹1,00,000 of virtual cash to start.
 - **Trading:** buy and sell, with holdings, profit or loss, and order history.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
-- **Stocks:** search, a personal watchlist, and a price chart for each stock.
+- **Stocks:** search, a personal watchlist, and a line or candle price chart for each stock.
 
 ## How it works
 

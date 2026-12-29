@@ -6,7 +6,7 @@ import { asha, openApp } from './helpers/openApp.jsx';
 
 // The chart draws on a canvas, which these tests don't have. The browser check covers it.
 vi.mock('../src/components/StockChart.jsx', () => ({
-  StockChart: ({ points }) => <p>Chart with {points.length} points</p>,
+  StockChart: ({ points, kind }) => <p>Chart with {points.length} points as {kind}</p>,
 }));
 
 const itc = { symbol: 'ITC', name: 'ITC Limited', pricePaise: 50_000, previousClosePaise: 50_000 };
@@ -50,7 +50,9 @@ it('shows a stock with its chart, highest and lowest price', async () => {
   ];
   openApp('/stocks/ITC', { ...base, 'GET /api/stocks/ITC/history': [200, { stock: itc, points }] });
 
-  expect(await screen.findByText('Chart with 2 points')).toBeTruthy();
+  expect(await screen.findByText('Chart with 2 points as line')).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'Candles' }));
+  expect(screen.getByText('Chart with 2 points as candles')).toBeTruthy();
   sendPrices(moved);
   expect(screen.getByText('+₹50.00 (+10.00%) since yesterday')).toBeTruthy();
   expect(within(screen.getByText('Highest').parentElement).getByText('₹550.00')).toBeTruthy();
