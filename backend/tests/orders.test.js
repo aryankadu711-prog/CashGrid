@@ -4,6 +4,7 @@ import { app } from '../src/app.js';
 import { Holding } from '../src/models/holding.model.js';
 import { Order } from '../src/models/order.model.js';
 import { Stock } from '../src/models/stock.model.js';
+import { bsePrice, pricesOf } from '../src/services/exchange.service.js';
 import { newUser, useDatabase } from './helpers/db.js';
 
 const START = 1_00_00_000; // ₹1,00,000 in paise
@@ -18,8 +19,8 @@ beforeEach(() =>
 );
 
 const setPrice = (symbol, pricePaise) => Stock.updateOne({ symbol }, { pricePaise });
-const trade = (agent, side, symbol, quantity) =>
-  agent.post('/api/orders').send({ side, symbol, quantity });
+const trade = (agent, side, symbol, quantity, exchange = 'NSE') =>
+  agent.post('/api/orders').send({ side, symbol, quantity, exchange });
 const cash = async (agent) => (await agent.get('/api/auth/me')).body.user.cashPaise;
 const holdings = async (agent) => (await agent.get('/api/holdings')).body.holdings;
 
@@ -44,7 +45,7 @@ describe('buying', () => {
       {
         symbol: 'TCS',
         name: 'Tata Consultancy Services',
-        pricePaise: 300_000,
+        prices: pricesOf({ pricePaise: 300_000, previousClosePaise: 1 }),
         quantity: 3,
         investedPaise: 900_000,
       },
@@ -137,10 +138,12 @@ it.each([
   [{ quantity: 1.5 }, 'quantity'],
   [{ quantity: '5' }, 'quantity'],
   [{ side: 'GIFT' }, 'side'],
+  [{ exchange: 'NYSE' }, 'exchange'],
+  [{ exchange: undefined }, 'exchange'],
   [{ symbol: { $ne: '' } }, 'symbol'],
 ])('refuses a bad order: %j', async (change, field) => {
   const asha = await newUser('asha');
-  const res = await asha.post('/api/orders').send({ symbol: 'ITC', side: 'BUY', quantity: 1, ...change });
+  const res = await asha.post('/api/orders').send({ symbol: 'ITC', exchange: 'NSE', side: 'BUY', quantity: 1, ...change });
 
   expect(res.status).toBe(400);
   expect(Object.keys(res.body.fields)).toEqual([field]);
@@ -150,10 +153,30 @@ it('ignores a price sent by the browser and refuses an unknown stock', async () 
   const asha = await newUser('asha');
   const res = await asha
     .post('/api/orders')
-    .send({ symbol: 'TCS', side: 'BUY', quantity: 1, pricePaise: 1 });
+    .send({ symbol: 'TCS', exchange: 'NSE', side: 'BUY', quantity: 1, pricePaise: 1 });
   expect(res.body.order.pricePaise).toBe(300_000);
 
   expect((await trade(asha, 'BUY', 'NOPE', 1)).status).toBe(404);
+});
+
+it('buys at the NSE price and sells the same shares at the BSE price', async () => {
+  const asha = await newUser('asha');
+  await trade(asha, 'BUY', 'TCS', 2, 'NSE');
+  const res = await trade(asha, 'SELL', 'TCS', 2, 'BSE');
+
+  const bse = bsePrice(300_000);
+  expect(bse).not.toBe(300_000);
+  expect(res.body.order).toMatchObject({ exchange: 'BSE', pricePaise: bse });
+  expect(res.body.cashPaise).toBe(START - 600_000 + 2 * bse);
+  expect(await holdings(asha)).toEqual([]);
+  expect((await asha.get('/api/orders')).body.orders.map((order) => order.exchange)).toEqual(['BSE', 'NSE']);
+});
+
+it('counts orders from before BSE was added as NSE', async () => {
+  const asha = await newUser('asha');
+  await trade(asha, 'BUY', 'ITC', 1);
+  await Order.collection.updateMany({}, { $unset: { exchange: '' } });
+  expect((await asha.get('/api/orders')).body.orders[0].exchange).toBe('NSE');
 });
 
 it('lists orders newest first, only for their owner', async () => {

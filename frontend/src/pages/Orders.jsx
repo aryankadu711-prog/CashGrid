@@ -42,7 +42,9 @@ export function Orders() {
                   {order.side === 'BUY' ? 'Buy' : 'Sell'}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium">{order.symbol}</p>
+                  <p className="font-medium">
+                    {order.symbol} <span className="text-sm font-normal text-muted">{order.exchange}</span>
+                  </p>
                   <time dateTime={order.createdAt} className="text-sm text-muted">
                     {dateTime.format(new Date(order.createdAt))}
                   </time>

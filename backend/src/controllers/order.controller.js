@@ -1,8 +1,10 @@
+import { pricesOf } from '../services/exchange.service.js';
 import * as orderService from '../services/order.service.js';
 
 const publicOrder = (order) => ({
   id: order.id,
   symbol: order.stock.symbol,
+  exchange: order.exchange,
   side: order.side,
   quantity: order.quantity,
   pricePaise: order.pricePaise,
@@ -25,7 +27,7 @@ export async function getHoldings(req, res) {
     holdings: holdings.map(({ stock, quantity, investedPaise }) => ({
       symbol: stock.symbol,
       name: stock.name,
-      pricePaise: stock.pricePaise,
+      prices: pricesOf(stock),
       quantity,
       investedPaise,
     })),

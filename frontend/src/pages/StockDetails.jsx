@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { ExchangeBar } from '../components/ExchangeSwitch.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
@@ -7,6 +8,7 @@ import { PageCard, PageTop } from '../components/Page.jsx';
 import { StockChart } from '../components/StockChart.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useExchange } from '../hooks/useExchange.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
 
@@ -23,7 +25,10 @@ export function StockDetails() {
 
 function Details({ symbol }) {
   usePageTitle(symbol);
-  const { status, data, reload } = useApi(`/stocks/${encodeURIComponent(symbol)}/history`);
+  const [exchange, setExchange] = useExchange();
+  const { status, data, reload } = useApi(
+    `/stocks/${encodeURIComponent(symbol)}/history?exchange=${exchange}`,
+  );
   const { withLivePrice } = usePrices();
   const [chartKind, setChartKind] = useState('line');
   const [order, setOrder] = useState(null);
@@ -42,7 +47,7 @@ function Details({ symbol }) {
     );
   }
 
-  const stock = withLivePrice(data.stock);
+  const stock = withLivePrice({ ...data.stock, exchange });
   const change = stock.pricePaise - stock.previousClosePaise;
   const all = [...data.points.map((point) => point.pricePaise), stock.pricePaise];
 
@@ -50,7 +55,7 @@ function Details({ symbol }) {
     <>
       <PageTop>
         <OrderDone order={done} />
-        <Link to="/dashboard" className="font-medium underline outline-white">
+        <Link to={`/dashboard?exchange=${exchange}`} className="font-medium underline outline-white">
           All stocks
         </Link>
 
@@ -73,8 +78,9 @@ function Details({ symbol }) {
         </div>
       </PageTop>
 
-      <PageCard className="p-4 sm:p-6">
-        <section aria-labelledby="chart-heading">
+      <PageCard>
+        <ExchangeBar exchange={exchange} onChange={setExchange} />
+        <section aria-labelledby="chart-heading" className="p-4 sm:p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 id="chart-heading" className="text-xl font-semibold">Price history</h2>
             <div role="group" aria-label="Chart type" className="flex rounded-lg border border-line p-0.5">
@@ -93,7 +99,14 @@ function Details({ symbol }) {
               ))}
             </div>
           </div>
-          <StockChart points={data.points} pricePaise={stock.pricePaise} kind={chartKind} />
+          {/* After a switch between NSE and BSE, wait for the prices of the new exchange. */}
+          {data.exchange === exchange ? (
+            <StockChart points={data.points} pricePaise={stock.pricePaise} kind={chartKind} />
+          ) : (
+            <div className="h-72 sm:h-96">
+              <LoadStatus status="loading" what="chart" />
+            </div>
+          )}
           {chartKind === 'candles' && (
             <p className="mt-2 text-sm text-muted">
               Each candle is 15 minutes. Green means the price rose, red means it fell. The thin lines

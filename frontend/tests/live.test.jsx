@@ -2,22 +2,22 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { send, sendPrices } from './helpers/fakeSocket.js';
-import { asha, openApp } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
 
 // The chart draws on a canvas, which these tests don't have. The browser check covers it.
 vi.mock('../src/components/StockChart.jsx', () => ({
   StockChart: ({ points, kind }) => <p>Chart with {points.length} points as {kind}</p>,
 }));
 
-const itc = { symbol: 'ITC', name: 'ITC Limited', pricePaise: 50_000, previousClosePaise: 50_000 };
+const itc = { symbol: 'ITC', name: 'ITC Limited', prices: pricesOf(50_000, 50_000) };
 const base = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks: [itc] }],
   'GET /api/watchlist': [200, { symbols: ['ITC'] }],
-  'GET /api/stocks/ITC/history': [200, { stock: itc, points: [] }],
+  'GET /api/stocks/ITC/history?exchange=NSE': [200, { exchange: 'NSE', stock: itc, points: [] }],
   'GET /api/holdings': [200, { holdings: [{ ...itc, quantity: 2, investedPaise: 100_000 }] }],
 };
-const moved = [{ symbol: 'ITC', pricePaise: 55_000, previousClosePaise: 50_000 }];
+const moved = [{ symbol: 'ITC', prices: pricesOf(55_000, 50_000) }];
 
 it('moves prices on the dashboard and in an open order window', async () => {
   openApp('/dashboard', base);
@@ -49,7 +49,7 @@ it('shows a stock with its chart, highest and lowest price', async () => {
     { time: 60, pricePaise: 48_000 },
     { time: 120, pricePaise: 52_000 },
   ];
-  openApp('/stocks/ITC', { ...base, 'GET /api/stocks/ITC/history': [200, { stock: itc, points }] });
+  openApp('/stocks/ITC', { ...base, 'GET /api/stocks/ITC/history?exchange=NSE': [200, { exchange: 'NSE', stock: itc, points }] });
 
   expect(await screen.findByText('Chart with 2 points as line')).toBeTruthy();
   await userEvent.click(screen.getByRole('button', { name: 'Candles' }));

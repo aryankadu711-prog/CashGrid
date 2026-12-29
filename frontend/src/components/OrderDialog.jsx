@@ -3,10 +3,12 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { api } from '../lib/api.js';
 import { formatPaise } from '../lib/money.js';
+import { ExchangeSwitch } from './ExchangeSwitch.jsx';
 
 // The buy and sell window. order is { stock, side, owned }, where owned is only needed to sell.
 export function OrderDialog({ order: { stock: chosenStock, side, owned }, onClose, onDone }) {
-  const stock = usePrices().withLivePrice(chosenStock); // keeps moving while the window is open
+  const [exchange, setExchange] = useState(chosenStock.exchange);
+  const stock = usePrices().withLivePrice({ ...chosenStock, exchange }); // keeps moving
   const { user, updateCash, sessionExpired } = useAuth();
   const dialog = useRef(null);
   const [quantity, setQuantity] = useState('1');
@@ -35,7 +37,7 @@ export function OrderDialog({ order: { stock: chosenStock, side, owned }, onClos
     try {
       const data = await api('/orders', {
         method: 'POST',
-        body: { symbol: stock.symbol, side, quantity: count },
+        body: { symbol: stock.symbol, exchange, side, quantity: count },
       });
       updateCash(data.cashPaise);
       dialog.current.close();
@@ -62,6 +64,10 @@ export function OrderDialog({ order: { stock: chosenStock, side, owned }, onClos
         <p className="mt-1 text-muted">
           {stock.name}, {formatPaise(stock.pricePaise)} each
         </p>
+
+        <div className="mt-4">
+          <ExchangeSwitch exchange={exchange} onChange={setExchange} />
+        </div>
 
         <label htmlFor="quantity" className="mt-5 block font-medium">
           Number of shares

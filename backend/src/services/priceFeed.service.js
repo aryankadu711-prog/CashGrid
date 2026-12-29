@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import { Server } from 'socket.io';
 import { readSession } from '../middlewares/auth.middleware.js';
+import { pricesOf } from './exchange.service.js';
 import { movePrices } from './price.service.js';
 
 // With normal requests, the browser asks and the server answers. Socket.IO keeps a
@@ -26,7 +27,10 @@ export function startPriceFeed(httpServer, { everyMs = 3000 } = {}) {
   async function round() {
     try {
       // Prices rest while nobody is watching, which saves work for the free database.
-      if (io.of('/').sockets.size > 0) io.emit('prices', await movePrices());
+      if (io.of('/').sockets.size > 0) {
+        const moved = await movePrices();
+        io.emit('prices', moved.map((stock) => ({ symbol: stock.symbol, prices: pricesOf(stock) })));
+      }
     } catch (error) {
       console.error('Could not update prices:', error.message);
     }

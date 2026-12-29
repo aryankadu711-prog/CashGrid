@@ -6,6 +6,7 @@ import { app } from '../src/app.js';
 import { startPriceFeed } from '../src/services/priceFeed.service.js';
 import { PriceSnapshot } from '../src/models/priceSnapshot.model.js';
 import { Stock } from '../src/models/stock.model.js';
+import { bsePrice, pricesOf } from '../src/services/exchange.service.js';
 import { fillPriceHistory, movePrices, nextPrice } from '../src/services/price.service.js';
 import { newUser, useDatabase } from './helpers/db.js';
 
@@ -33,6 +34,24 @@ describe('nextPrice', () => {
 
   it('never reaches zero', () => {
     expect(nextPrice(1, 1, () => 0)).toBe(1);
+  });
+});
+
+describe('bsePrice', () => {
+  it('gives whole paise within 0.05% of the NSE price', () => {
+    for (let nse = 1; nse < 2_000_000; nse += 997) {
+      const bse = bsePrice(nse);
+      expect(Number.isInteger(bse)).toBe(true);
+      expect(bse).toBeGreaterThan(0);
+      expect(Math.abs(bse - nse)).toBeLessThanOrEqual(Math.ceil(nse * 0.0005));
+    }
+  });
+
+  it('is part of the prices of a stock', () => {
+    expect(pricesOf({ pricePaise: 300_000, previousClosePaise: 290_000 })).toEqual({
+      NSE: { pricePaise: 300_000, previousClosePaise: 290_000 },
+      BSE: { pricePaise: bsePrice(300_000), previousClosePaise: bsePrice(290_000) },
+    });
   });
 });
 
@@ -67,7 +86,7 @@ describe('history', () => {
     await fillPriceHistory(NOON);
     expect(await PriceSnapshot.countDocuments()).toBe(288);
 
-    const { status, body } = await (await newUser('asha')).get('/api/stocks/tcs/history');
+    const { status, body } = await (await newUser('asha')).get('/api/stocks/tcs/history?exchange=NSE');
     expect(status).toBe(200);
     expect(body.stock.symbol).toBe('TCS');
     expect(body.points).toHaveLength(288);
@@ -79,9 +98,21 @@ describe('history', () => {
     expect(await PriceSnapshot.countDocuments()).toBe(288);
   });
 
+  it('gives BSE prices for BSE, and refuses other exchanges', async () => {
+    await fillPriceHistory(NOON);
+    const asha = await newUser('asha');
+    const load = (query) => asha.get(`/api/stocks/TCS/history${query}`);
+    const nse = (await load('?exchange=NSE')).body.points;
+    const bse = (await load('?exchange=BSE')).body.points;
+
+    expect(bse).toEqual(nse.map((point) => ({ ...point, pricePaise: bsePrice(point.pricePaise) })));
+    expect((await load('?exchange=NYSE')).status).toBe(400);
+    expect((await load('')).status).toBe(400);
+  });
+
   it('refuses visitors and unknown stocks', async () => {
     expect((await request(app).get('/api/stocks/TCS/history')).status).toBe(401);
-    expect((await (await newUser('asha')).get('/api/stocks/NOPE/history')).status).toBe(404);
+    expect((await (await newUser('asha')).get('/api/stocks/NOPE/history?exchange=NSE')).status).toBe(404);
   });
 });
 
@@ -116,7 +147,13 @@ describe('live feed', () => {
     open(res.headers['set-cookie'][0].split(';')[0]);
 
     expect(await next('prices')).toEqual([
-      { symbol: 'TCS', pricePaise: expect.any(Number), previousClosePaise: 300_000 },
+      {
+        symbol: 'TCS',
+        prices: {
+          NSE: { pricePaise: expect.any(Number), previousClosePaise: 300_000 },
+          BSE: { pricePaise: expect.any(Number), previousClosePaise: bsePrice(300_000) },
+        },
+      },
     ]);
   });
 

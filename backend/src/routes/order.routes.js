@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { getHoldings, getOrders, placeOrder } from '../controllers/order.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
 import { validateBody } from '../middlewares/validate.middleware.js';
+import { EXCHANGES } from '../services/exchange.service.js';
 
 const orderSchema = z.object({
   symbol: z.string('Choose a stock').trim().toUpperCase().min(1, 'Choose a stock'),
+  exchange: z.enum(EXCHANGES, 'Choose NSE or BSE'),
   side: z.enum(['BUY', 'SELL'], 'Choose buy or sell'),
   quantity: z
     .number('Enter a whole number')

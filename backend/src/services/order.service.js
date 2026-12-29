@@ -4,24 +4,26 @@ import { Holding } from '../models/holding.model.js';
 import { Order } from '../models/order.model.js';
 import { Stock } from '../models/stock.model.js';
 import { User } from '../models/user.model.js';
+import { pricesOf } from './exchange.service.js';
 
 export const ORDER_LIST_LIMIT = 100;
 
 // A trade changes cash, holdings and orders. A transaction saves all three or none,
 // so nobody can pay for shares they don't get. If two trades touch the same data
 // at the same moment, MongoDB runs one of them again with the new numbers.
-export function placeOrder(userId, { symbol, side, quantity }) {
+export function placeOrder(userId, { symbol, exchange, side, quantity }) {
   return mongoose.connection.withSession((session) =>
     session.withTransaction(async () => {
-      // The price comes from the database. The browser only says what and how many.
+      // The price comes from the database. The browser only says what, where and how many.
       const stock = await Stock.findOne({ symbol }).session(session);
       if (!stock) throw new HttpError(404, 'Stock not found');
 
+      const { pricePaise } = pricesOf(stock)[exchange];
       const trade = side === 'BUY' ? buy : sell;
-      const user = await trade({ userId, stock, quantity, session });
+      const user = await trade({ userId, stock, pricePaise, quantity, session });
 
       const [order] = await Order.create(
-        [{ user: userId, stock: stock._id, side, quantity, pricePaise: stock.pricePaise }],
+        [{ user: userId, stock: stock._id, exchange, side, quantity, pricePaise }],
         { session },
       );
       order.stock = stock;
@@ -30,8 +32,8 @@ export function placeOrder(userId, { symbol, side, quantity }) {
   );
 }
 
-async function buy({ userId, stock, quantity, session }) {
-  const totalPaise = stock.pricePaise * quantity;
+async function buy({ userId, stock, pricePaise, quantity, session }) {
+  const totalPaise = pricePaise * quantity;
 
   // Checks the balance and takes the money in one step. It finds nobody when cash is short.
   const user = await User.findOneAndUpdate(
@@ -49,7 +51,8 @@ async function buy({ userId, stock, quantity, session }) {
   return user;
 }
 
-async function sell({ userId, stock, quantity, session }) {
+// Shares belong to the user, not to an exchange, so it doesn't matter where they were bought.
+async function sell({ userId, stock, pricePaise, quantity, session }) {
   const holding = await Holding.findOne({ user: userId, stock: stock._id }).session(session);
   const owned = holding?.quantity ?? 0;
   if (owned < quantity) {
@@ -68,7 +71,7 @@ async function sell({ userId, stock, quantity, session }) {
 
   return User.findOneAndUpdate(
     { _id: userId },
-    { $inc: { cashPaise: stock.pricePaise * quantity } },
+    { $inc: { cashPaise: pricePaise * quantity } },
     { session, returnDocument: 'after' },
   );
 }

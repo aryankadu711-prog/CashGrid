@@ -10,7 +10,10 @@ const StockChart = lazy(() => import('./StockChart.jsx').then((file) => ({ defau
 
 // The chosen stock on the dashboard, with its chart.
 export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
-  const { status, data, reload } = useApi(`/stocks/${encodeURIComponent(stock.symbol)}/history`);
+  const { symbol, exchange } = stock;
+  const { status, data, reload } = useApi(
+    `/stocks/${encodeURIComponent(symbol)}/history?exchange=${exchange}`,
+  );
 
   return (
     <section aria-label="Chosen stock" className="min-w-0 p-4 sm:p-6">
@@ -20,7 +23,7 @@ export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
           <p className="mt-1 flex flex-wrap gap-x-3 tabular-nums">
             <span className="font-semibold">{formatPaise(stock.pricePaise)}</span>
             <Change stock={stock} />
-            <Link to={`/stocks/${stock.symbol}`} className="text-link underline">
+            <Link to={`/stocks/${encodeURIComponent(symbol)}?exchange=${exchange}`} className="text-link underline">
               More details
             </Link>
           </p>

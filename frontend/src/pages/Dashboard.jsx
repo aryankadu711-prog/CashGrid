@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { AccountSummary } from '../components/AccountSummary.jsx';
+import { ExchangeBar } from '../components/ExchangeSwitch.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
@@ -9,6 +10,7 @@ import { StockPicker } from '../components/StockPicker.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useExchange } from '../hooks/useExchange.js';
 import { useMarket } from '../hooks/useMarket.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
@@ -18,13 +20,14 @@ export function Dashboard() {
   const market = useMarket();
   const account = useApi('/holdings');
   const { withLivePrice } = usePrices();
+  const [exchange, setExchange] = useExchange();
   const [symbol, setSymbol] = useState(null); // the stock the user chose
   const [order, setOrder] = useState(null); // the order window that is open
   const [done, setDone] = useState(null); // the last finished order
   const panel = useRef(null);
 
-  const stocks = market.stocks.map(withLivePrice);
-  const holdings = (account.data?.holdings ?? []).map(withLivePrice);
+  const stocks = market.stocks.map((stock) => withLivePrice({ ...stock, exchange }));
+  const holdings = (account.data?.holdings ?? []).map((holding) => withLivePrice(holding));
 
   // The watchlist holds symbols, so look up the stock for each one.
   const watchedStocks = market.watched
@@ -54,6 +57,7 @@ export function Dashboard() {
       </PageTop>
 
       <PageCard>
+        <ExchangeBar exchange={exchange} onChange={setExchange} />
         {market.error && (
           <p role="alert" className="m-4 rounded-lg bg-down-soft px-4 py-3 text-down">
             {market.error}
@@ -64,9 +68,9 @@ export function Dashboard() {
         {market.status === 'ready' && chosen && (
           <div className="grid grid-cols-1 lg:grid-cols-[22rem_1fr]">
             <div ref={panel} className="min-w-0 lg:order-last">
-              {/* key makes React start fresh with each stock, so an old chart never shows. */}
+              {/* key makes React start fresh with each stock and exchange, so an old chart never shows. */}
               <StockPanel
-                key={chosen.symbol}
+                key={`${chosen.symbol} ${exchange}`}
                 stock={chosen}
                 isWatched={isWatched}
                 busy={market.saving.includes(chosen.symbol)}

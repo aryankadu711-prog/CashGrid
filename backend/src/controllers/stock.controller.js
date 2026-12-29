@@ -1,11 +1,12 @@
+import { HttpError } from '../middlewares/error.middleware.js';
+import { EXCHANGES, pointsOn, pricesOf } from '../services/exchange.service.js';
 import * as priceService from '../services/price.service.js';
 import * as stockService from '../services/stock.service.js';
 
-const publicStock = ({ symbol, name, pricePaise, previousClosePaise }) => ({
-  symbol,
-  name,
-  pricePaise,
-  previousClosePaise,
+const publicStock = (stock) => ({
+  symbol: stock.symbol,
+  name: stock.name,
+  prices: pricesOf(stock),
 });
 
 export async function getStocks(req, res) {
@@ -13,8 +14,12 @@ export async function getStocks(req, res) {
   res.json({ stocks: stocks.map(publicStock) });
 }
 
+// The part of the address after ? arrives in req.query, such as ?exchange=BSE.
 export async function getHistory(req, res) {
+  const { exchange } = req.query;
+  if (!EXCHANGES.includes(exchange)) throw new HttpError(400, 'Choose NSE or BSE');
+
   const stock = await stockService.findStock(req.params.symbol);
   const points = await priceService.getHistory(stock.symbol);
-  res.json({ stock: publicStock(stock), points });
+  res.json({ exchange, stock: publicStock(stock), points: pointsOn(exchange, points) });
 }
