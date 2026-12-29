@@ -1,0 +1,33 @@
+import { cleanup, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, vi } from 'vitest';
+import { App } from '../../src/App.jsx';
+import { AuthProvider } from '../../src/context/AuthContext.jsx';
+
+export const asha = { id: '1', name: 'Asha', email: 'asha@example.com', cashPaise: 1_00_00_000 };
+
+export const emptyMarket = {
+  'GET /api/stocks': [200, { stocks: [] }],
+  'GET /api/watchlist': [200, { symbols: [] }],
+};
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+// Opens the app at a URL with a pretend server.
+// answers maps 'METHOD /path' to [status, body].
+export function openApp(url, answers) {
+  vi.stubGlobal('fetch', async (path, { method }) => {
+    const [status, body] = answers[`${method} ${path}`];
+    return new Response(body && JSON.stringify(body), { status });
+  });
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}

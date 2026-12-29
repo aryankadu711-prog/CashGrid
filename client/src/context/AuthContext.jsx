@@ -26,6 +26,9 @@ export function AuthProvider({ children }) {
     checkSession();
   }, [checkSession]);
 
+  // Call this when the server says the login has run out. The guard then shows the login page.
+  const sessionExpired = useCallback(() => setUser(null), []);
+
   const value = useMemo(
     () => ({
       status,
@@ -45,8 +48,9 @@ export function AuthProvider({ children }) {
         await api('/auth/logout', { method: 'POST' });
         setUser(null);
       },
+      sessionExpired,
     }),
-    [status, user, checkSession],
+    [status, user, checkSession, sessionExpired],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

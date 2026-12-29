@@ -7,6 +7,8 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { serveClient } from './middleware/serveClient.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
+import { stockRouter } from './routes/stock.routes.js';
+import { watchlistRouter } from './routes/watchlist.routes.js';
 
 // app.js builds the app and index.js starts it.
 // Keeping them apart lets the tests use the app without opening a port.
@@ -18,6 +20,8 @@ app.use(cookieParser()); // turns the Cookie header into req.cookies
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/stocks', stockRouter);
+app.use('/api/watchlist', watchlistRouter);
 app.use('/api', notFound); // an unknown /api address gets JSON, not a web page
 
 if (env.isProduction) {
