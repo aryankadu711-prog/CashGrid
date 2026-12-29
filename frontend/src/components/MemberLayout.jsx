@@ -1,17 +1,12 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { PricesProvider } from '../context/PricesContext.jsx';
 import { formatPaise } from '../lib/money.js';
-import { Header } from './Header.jsx';
 import { SkipLink } from './SkipLink.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
-
-const pages = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/holdings', label: 'Holdings' },
-  { to: '/orders', label: 'Orders' },
-];
+import { Logo } from './Logo.jsx';
+import { Sidebar } from './Sidebar.jsx';
 
 // The frame around every logged-in page. <Outlet /> is where the page appears.
 export function MemberLayout() {
@@ -29,28 +24,22 @@ export function MemberLayout() {
 
   return (
     <PricesProvider>
-      <div className="min-h-screen bg-white text-slate-900">
+      {/* The padding leaves room for the menu: at the bottom on phones, on the left on wide screens. */}
+      <div className="min-h-screen bg-canvas pb-20 text-slate-900 lg:pb-0 lg:pl-56">
         <SkipLink />
-        <Header>
-          <button type="button" onClick={handleLogOut} className="font-medium text-slate-700 hover:text-slate-950">
-            Log out
-          </button>
-        </Header>
+        <Sidebar />
 
-        <div className="border-b border-slate-200">
-          <div className="mx-auto flex max-w-5xl flex-wrap-reverse items-end justify-between gap-x-10 gap-y-3 px-6">
-            <nav aria-label="Main" className="flex gap-6">
-              {pages.map(({ to, label }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className="border-b-2 border-transparent py-3 font-medium text-slate-600 hover:text-slate-950 aria-[current=page]:border-emerald-700 aria-[current=page]:text-slate-950"
-                >
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
+        <header className="border-b border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-8 lg:min-h-16">
+            <Logo className="lg:hidden" />
+            <button
+              type="button"
+              onClick={handleLogOut}
+              className="ml-auto font-medium text-slate-700 hover:text-slate-950 sm:order-last sm:ml-0"
+            >
+              Log out
+            </button>
+            <div className="flex w-full items-center justify-between gap-x-6 sm:ml-auto sm:w-auto">
               <LiveStatus />
               <dl className="flex items-baseline gap-2">
                 <dt className="text-sm text-slate-600">Virtual cash</dt>
@@ -58,9 +47,9 @@ export function MemberLayout() {
               </dl>
             </div>
           </div>
-        </div>
+        </header>
 
-        <main id="content" className="mx-auto max-w-5xl px-6 pt-8 pb-16">
+        <main id="content" className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:pb-16">
           {error && (
             <p role="alert" className="mb-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">
               {error}

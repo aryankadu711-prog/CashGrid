@@ -13,6 +13,7 @@ const market = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks }],
   'GET /api/watchlist': [200, { symbols: ['TCS'] }],
+  'GET /api/holdings': [200, { holdings: [{ ...stocks[0], quantity: 100, investedPaise: 1_000_000 }] }],
 };
 
 const watchlist = () => within(screen.getByRole('region', { name: 'Watchlist' }));
@@ -72,4 +73,27 @@ it('offers another try when the stocks do not load', async () => {
   openApp('/dashboard', { ...market, 'GET /api/stocks': [500, { error: 'Something went wrong' }] });
   expect(await screen.findByText('We could not load the stocks.')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+});
+
+it('adds up cash and shares in the account summary', async () => {
+  openApp('/dashboard', market);
+  const account = within(await screen.findByRole('region', { name: 'Account value' }));
+
+  // ₹1,00,000 in cash and 100 INFY at ₹110, bought at ₹100
+  expect(await account.findByText('₹1,11,000.00')).toBeTruthy();
+  expect(account.getByText('+₹1,000.00 (+10.00%)')).toBeTruthy();
+});
+
+it('still shows the stocks when the account summary does not load', async () => {
+  openApp('/dashboard', { ...market, 'GET /api/holdings': [500, { error: 'Something went wrong' }] });
+  expect(await screen.findByText('We could not load your account value.')).toBeTruthy();
+  expect(allStocks().getByText('TCS')).toBeTruthy();
+});
+
+it('counts rising and falling stocks in the market grid', async () => {
+  openApp('/dashboard', market);
+  const grid = within(await screen.findByRole('region', { name: 'Practice market' }));
+
+  expect(grid.getByText('1 up, 1 down, 1 unchanged')).toBeTruthy();
+  expect(grid.getByRole('link', { name: /TCS/ }).getAttribute('href')).toBe('/stocks/TCS');
 });

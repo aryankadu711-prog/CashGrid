@@ -19,6 +19,7 @@ export const asha = { id: '1', name: 'Asha', email: 'asha@example.com', cashPais
 export const emptyMarket = {
   'GET /api/stocks': [200, { stocks: [] }],
   'GET /api/watchlist': [200, { symbols: [] }],
+  'GET /api/holdings': [200, { holdings: [] }],
 };
 
 afterEach(() => {

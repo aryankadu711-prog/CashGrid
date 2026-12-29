@@ -23,7 +23,7 @@ it('moves prices on the dashboard and in an open order window', async () => {
   await userEvent.click((await screen.findAllByRole('button', { name: 'Buy ITC' }))[0]);
   sendPrices(moved);
 
-  expect(screen.getAllByText('+10.00%')).toHaveLength(2); // the watchlist and all stocks
+  expect(screen.getAllByText('+10.00%')).toHaveLength(3); // the market grid, the watchlist and all stocks
   expect(within(screen.getByRole('dialog')).getByText('₹550.00')).toBeTruthy();
 });
 

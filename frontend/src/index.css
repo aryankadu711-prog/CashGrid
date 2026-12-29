@@ -1,1 +1,13 @@
 @import 'tailwindcss';
+
+/* CashGrid's own colors. Each one becomes a Tailwind class, such as bg-brand-900.
+   Change a value here and it changes everywhere in the app. */
+@theme {
+  --color-canvas: #f1f5f2; /* behind the white panels */
+  --color-brand-950: #052a22; /* the menu */
+  --color-brand-900: #083a2f; /* the account summary */
+  --color-brand-800: #0e4f41;
+  --color-brand-200: #a9dcc8; /* quiet text on dark green */
+  --color-mint: #4fd6a0; /* money in stocks */
+  --color-marigold: #f5b32e; /* cash, and the watchlist star */
+}

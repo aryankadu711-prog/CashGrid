@@ -3,19 +3,19 @@ import { Price } from './Price.jsx';
 
 export function StockRow({ stock, isWatched, onToggleWatch, onBuy, busy }) {
   return (
-    <li className="flex items-center gap-3 border-b border-slate-200 py-3">
+    <li className="flex items-center gap-2 border-t border-slate-200 px-4 py-3 first:border-t-0 hover:bg-slate-50 sm:gap-3 sm:px-5">
       <button
         type="button"
         onClick={onToggleWatch}
         disabled={busy}
         aria-label={`${isWatched ? 'Remove' : 'Add'} ${stock.symbol} ${isWatched ? 'from' : 'to'} watchlist`}
         title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
-        className="-ml-2 shrink-0 rounded-lg p-2 text-emerald-700 hover:bg-slate-100 disabled:opacity-50"
+        className="-ml-2 shrink-0 rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
       >
         <svg
           viewBox="0 0 24 24"
           aria-hidden="true"
-          className="size-5"
+          className={`size-5 ${isWatched ? 'text-marigold' : ''}`}
           fill={isWatched ? 'currentColor' : 'none'}
           stroke="currentColor"
           strokeWidth="1.75"
@@ -25,7 +25,7 @@ export function StockRow({ stock, isWatched, onToggleWatch, onBuy, busy }) {
         </svg>
       </button>
       <span className="min-w-0 flex-1">
-        <Link to={`/stocks/${stock.symbol}`} className="block truncate font-medium hover:underline">
+        <Link to={`/stocks/${stock.symbol}`} className="block truncate font-semibold hover:underline">
           {stock.symbol}
         </Link>
         <span className="block truncate text-sm text-slate-600">{stock.name}</span>
@@ -35,7 +35,7 @@ export function StockRow({ stock, isWatched, onToggleWatch, onBuy, busy }) {
         type="button"
         onClick={onBuy}
         aria-label={`Buy ${stock.symbol}`}
-        className="shrink-0 rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-medium text-emerald-800 hover:bg-emerald-50"
+        className="shrink-0 rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
       >
         Buy
       </button>

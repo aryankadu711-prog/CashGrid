@@ -1,11 +1,14 @@
 import { useState } from 'react';
+import { AccountSummary } from '../components/AccountSummary.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
+import { MarketGrid } from '../components/MarketGrid.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
 import { StockList } from '../components/StockList.jsx';
 import { Watchlist } from '../components/Watchlist.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
+import { useApi } from '../hooks/useApi.js';
 import { useMarket } from '../hooks/useMarket.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
@@ -13,11 +16,14 @@ export function Dashboard() {
   usePageTitle('Dashboard');
   const { user } = useAuth();
   const market = useMarket();
+  const account = useApi('/holdings');
   const { withLivePrice } = usePrices();
   const [order, setOrder] = useState(null); // the order window that is open
   const [done, setDone] = useState(null); // the last finished order
 
   const stocks = market.stocks.map(withLivePrice);
+
+  const holdings = (account.data?.holdings ?? []).map(withLivePrice);
 
   // The watchlist holds symbols, so look up the stock for each one.
   const watchedStocks = market.watched
@@ -41,7 +47,19 @@ export function Dashboard() {
       <LoadStatus status={market.status} what="stocks" onRetry={market.reload} />
 
       {market.status === 'ready' && (
-        <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-5">
+          <AccountSummary
+            status={account.status}
+            holdings={holdings}
+            cashPaise={user.cashPaise}
+            onRetry={account.reload}
+          />
+          <MarketGrid stocks={stocks} />
+        </div>
+      )}
+
+      {market.status === 'ready' && (
+        <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
           <Watchlist stocks={watchedStocks} saving={market.saving} onRemove={market.unwatch} onBuy={buy} />
           <StockList
             stocks={stocks}
@@ -61,6 +79,7 @@ export function Dashboard() {
           onDone={(finished) => {
             setDone(finished);
             window.scrollTo(0, 0);
+            account.refresh(); // so the summary includes the new shares
           }}
         />
       )}
