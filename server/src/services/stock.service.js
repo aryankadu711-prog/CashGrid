@@ -1,4 +1,5 @@
 import { starterStocks } from '../data/stocks.js';
+import { HttpError } from '../middleware/errors.js';
 import { Stock } from '../models/Stock.js';
 
 // Adds any starter stock that is missing. Runs each time the server starts.
@@ -10,6 +11,12 @@ export async function addMissingStocks() {
       updateOne: { filter: { symbol }, update: { $setOnInsert: rest }, upsert: true },
     })),
   );
+}
+
+export async function findStock(symbol) {
+  const stock = await Stock.findOne({ symbol: symbol.toUpperCase() });
+  if (!stock) throw new HttpError(404, 'Stock not found');
+  return stock;
 }
 
 export function listStocks() {

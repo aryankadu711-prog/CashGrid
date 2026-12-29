@@ -1,0 +1,58 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'vitest';
+import { send, sendPrices } from './helpers/fakeSocket.js';
+import { asha, openApp } from './helpers/openApp.jsx';
+
+// The chart draws on a canvas, which these tests don't have. The browser check covers it.
+vi.mock('../src/components/StockChart.jsx', () => ({
+  StockChart: ({ points }) => <p>Chart with {points.length} points</p>,
+}));
+
+const itc = { symbol: 'ITC', name: 'ITC Limited', pricePaise: 50_000, previousClosePaise: 50_000 };
+const base = {
+  'GET /api/auth/me': [200, { user: asha }],
+  'GET /api/stocks': [200, { stocks: [itc] }],
+  'GET /api/watchlist': [200, { symbols: ['ITC'] }],
+  'GET /api/holdings': [200, { holdings: [{ ...itc, quantity: 2, investedPaise: 100_000 }] }],
+};
+const moved = [{ symbol: 'ITC', pricePaise: 55_000, previousClosePaise: 50_000 }];
+
+it('moves prices on the dashboard and in an open order window', async () => {
+  openApp('/dashboard', base);
+  await userEvent.click((await screen.findAllByRole('button', { name: 'Buy ITC' }))[0]);
+  sendPrices(moved);
+
+  expect(screen.getAllByText('+10.00%')).toHaveLength(2); // the watchlist and all stocks
+  expect(within(screen.getByRole('dialog')).getByText('₹550.00')).toBeTruthy();
+});
+
+it('moves the profit on the holdings page', async () => {
+  openApp('/holdings', base);
+  await screen.findByText('2 at ₹500.00 average');
+  sendPrices(moved);
+  expect(screen.getAllByText('+₹100.00 (+10.00%)')).toHaveLength(2);
+});
+
+it('says when prices are not live', async () => {
+  openApp('/dashboard', base);
+  expect(await screen.findByText('Connecting to live prices…')).toBeTruthy();
+  send('connect');
+  expect(screen.getByText('Prices are live')).toBeTruthy();
+  send('disconnect');
+  expect(screen.getByText('Connecting to live prices…')).toBeTruthy();
+});
+
+it('shows a stock with its chart, highest and lowest price', async () => {
+  const points = [
+    { time: 60, pricePaise: 48_000 },
+    { time: 120, pricePaise: 52_000 },
+  ];
+  openApp('/stocks/ITC', { ...base, 'GET /api/stocks/ITC/history': [200, { stock: itc, points }] });
+
+  expect(await screen.findByText('Chart with 2 points')).toBeTruthy();
+  sendPrices(moved);
+  expect(screen.getByText('+₹50.00 (+10.00%) since yesterday')).toBeTruthy();
+  expect(within(screen.getByText('Highest').parentElement).getByText('₹550.00')).toBeTruthy();
+  expect(within(screen.getByText('Lowest').parentElement).getByText('₹480.00')).toBeTruthy();
+});

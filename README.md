@@ -2,7 +2,7 @@
 
 A paper-trading app: practise buying and selling stocks with virtual money and simulated prices. Built with MongoDB, Express, React and Node.js.
 
-**Status:** early development. People can sign up, search stocks, keep a watchlist, buy and sell with virtual cash, and see their holdings and orders. Live prices come next.
+**Status:** early development. People can sign up, search stocks, keep a watchlist, follow live simulated prices and charts, and buy and sell with virtual cash.
 
 ## Run it on your computer
 
@@ -46,5 +46,7 @@ server/   Express app: routes, controllers, services, models, middleware and set
 `render.yaml` describes the site for [Render](https://render.com). Render builds the client, and Express serves it together with the API, so the app has one address. Each change on `main` goes online after its tests pass.
 
 `MONGODB_URI` is entered in Render, never in the code. Render creates `JWT_SECRET` itself.
+
+Charts use [Lightweight Charts](https://github.com/tradingview/lightweight-charts) by TradingView.
 
 CashGrid is a learning project. It is not a broker and no real money is involved.

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
+import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
 
@@ -23,7 +24,8 @@ export function Holdings() {
   const [order, setOrder] = useState(null);
   const [done, setDone] = useState(null);
 
-  const holdings = data?.holdings ?? [];
+  const { withLivePrice } = usePrices();
+  const holdings = (data?.holdings ?? []).map(withLivePrice);
   const invested = holdings.reduce((sum, holding) => sum + holding.investedPaise, 0);
   const value = holdings.reduce((sum, holding) => sum + valueOf(holding), 0);
 
@@ -68,7 +70,9 @@ export function Holdings() {
                 className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-slate-200 py-4"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium">{holding.symbol}</p>
+                  <Link to={`/stocks/${holding.symbol}`} className="font-medium hover:underline">
+                    {holding.symbol}
+                  </Link>
                   <p className="text-sm text-slate-600 tabular-nums">
                     {holding.quantity} at {formatPaise(holding.investedPaise / holding.quantity)} average
                   </p>

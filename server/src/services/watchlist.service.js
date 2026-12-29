@@ -1,12 +1,5 @@
-import { HttpError } from '../middleware/errors.js';
-import { Stock } from '../models/Stock.js';
 import { Watchlist } from '../models/Watchlist.js';
-
-async function findStock(symbol) {
-  const stock = await Stock.findOne({ symbol: symbol.toUpperCase() });
-  if (!stock) throw new HttpError(404, 'Stock not found');
-  return stock;
-}
+import { findStock } from './stock.service.js';
 
 export async function getSymbols(userId) {
   // populate swaps each stock id for the stock itself

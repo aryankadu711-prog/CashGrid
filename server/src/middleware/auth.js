@@ -23,12 +23,17 @@ export function endSession(res) {
   res.clearCookie(COOKIE, cookieOptions);
 }
 
+// Returns the id of the logged-in user, or throws when the token is missing, changed or too old.
+export function readSession(cookies) {
+  return jwt.verify(cookies[COOKIE], env.jwtSecret, { algorithms: ['HS256'] }).sub;
+}
+
 // Put this in front of any route that needs a logged-in user.
 // The controller can then use req.user.
 export async function requireAuth(req, res, next) {
   let userId;
   try {
-    userId = jwt.verify(req.cookies[COOKIE], env.jwtSecret, { algorithms: ['HS256'] }).sub;
+    userId = readSession(req.cookies);
   } catch {
     throw new HttpError(401, 'Please log in');
   }
