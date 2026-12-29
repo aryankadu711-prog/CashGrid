@@ -1,0 +1,19 @@
+# Tells Render how to build and run CashGrid.
+services:
+  - type: web
+    name: cashgrid
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci && npm run build
+    startCommand: node server/src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false # Render asks for this once. Never write it here.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: '1' # skips a MongoDB download that only the tests need

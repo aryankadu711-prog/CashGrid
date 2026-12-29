@@ -3,10 +3,25 @@ import { app } from './app.js';
 import { env } from './config/env.js';
 
 // Connect to the database first, so the server never accepts requests it can't answer.
-await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10_000 });
+try {
+  await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10_000 });
+} catch (error) {
+  console.error(`Could not connect to the database: ${error.message}`);
+  console.error('Check MONGODB_URI, and that Atlas allows this IP address under Network Access.');
+  process.exit(1);
+}
 console.log(`Connected to database "${mongoose.connection.name}"`);
 
-app.listen(env.port, (error) => {
+const server = app.listen(env.port, (error) => {
   if (error) throw error;
   console.log(`Server running at http://localhost:${env.port}`);
+});
+
+// The host sends SIGTERM before it replaces the server with a new version.
+// Finish the requests in progress, then stop.
+process.on('SIGTERM', () => {
+  server.close(async () => {
+    await mongoose.disconnect();
+    process.exit(0);
+  });
 });

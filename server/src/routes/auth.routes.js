@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { getMe, logIn, logOut, signUp } from '../controllers/auth.controller.js';
@@ -23,12 +23,21 @@ const logInSchema = z.object({
   password: z.string('Enter your password').min(1, 'Enter your password'),
 });
 
+// Online, every request reaches us through Cloudflare, so req.ip is Cloudflare's address
+// and all visitors would share one limit. Cloudflare puts the visitor's own address in
+// this header. Elsewhere anyone could fake the header, so it is only used on Render.
+function visitorKey(req) {
+  const ip = (env.isRender && req.get('cf-connecting-ip')) || req.ip;
+  return ipKeyGenerator(ip);
+}
+
 // Slows down anyone trying to guess passwords.
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: visitorKey,
   message: { error: 'Too many attempts. Try again in 15 minutes.' },
   skip: () => env.isTest,
 });

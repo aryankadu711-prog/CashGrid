@@ -11,9 +11,11 @@ You need [Node.js](https://nodejs.org) 22.22 or newer (26 recommended) and a Mon
 ```bash
 git clone https://github.com/aryankadu711-prog/CashGrid.git
 cd CashGrid
-npm install
+npm ci
 cp server/.env.example server/.env
 ```
+
+`npm ci` installs the exact versions in `package-lock.json`. Use `npm install <name>` only to add a new package.
 
 Open `server/.env` and fill in `MONGODB_URI` and `JWT_SECRET`. The comments in the file explain where to get them. Then start the app:
 
@@ -30,6 +32,7 @@ Open http://localhost:5173. The server runs at http://localhost:4000.
 | `npm run dev` | Starts the client and the server together |
 | `npm test` | Runs all tests. They use a temporary database, never yours. The first run downloads MongoDB. |
 | `npm run build` | Builds the client for deployment |
+| `npm start` | Starts only the server |
 
 ## Folders
 
@@ -37,5 +40,11 @@ Open http://localhost:5173. The server runs at http://localhost:4000.
 client/   React app: pages, components, context, and calls to the backend
 server/   Express app: routes, controllers, services, models, middleware and settings
 ```
+
+## Deployment
+
+`render.yaml` describes the site for [Render](https://render.com). Render builds the client, and Express serves it together with the API, so the app has one address. Each change on `main` goes online after its tests pass.
+
+`MONGODB_URI` is entered in Render, never in the code. Render creates `JWT_SECRET` itself.
 
 CashGrid is a learning project. It is not a broker and no real money is involved.
