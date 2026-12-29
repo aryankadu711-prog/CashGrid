@@ -1,0 +1,41 @@
+import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { z } from 'zod';
+import { env } from '../config/env.js';
+import { getMe, logIn, logOut, signUp } from '../controllers/auth.controller.js';
+import { requireAuth } from '../middleware/auth.js';
+import { validateBody } from '../middleware/validate.js';
+
+const email = z.string('Enter your email').trim().toLowerCase().pipe(z.email('Enter a valid email'));
+
+const signUpSchema = z.object({
+  name: z.string('Enter your name').trim().min(1, 'Enter your name').max(60, 'Use 60 characters or fewer'),
+  email,
+  password: z
+    .string('Enter a password')
+    .min(8, 'Use at least 8 characters')
+    // bcrypt ignores everything after 72 bytes, so refuse it instead.
+    .refine((value) => Buffer.byteLength(value) <= 72, 'Use a shorter password'),
+});
+
+const logInSchema = z.object({
+  email,
+  password: z.string('Enter your password').min(1, 'Enter your password'),
+});
+
+// Slows down anyone trying to guess passwords.
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts. Try again in 15 minutes.' },
+  skip: () => env.isTest,
+});
+
+export const authRouter = Router();
+
+authRouter.post('/signup', limiter, validateBody(signUpSchema), signUp);
+authRouter.post('/login', limiter, validateBody(logInSchema), logIn);
+authRouter.post('/logout', logOut);
+authRouter.get('/me', requireAuth, getMe);
