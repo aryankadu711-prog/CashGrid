@@ -64,6 +64,9 @@ export function Dashboard() {
 
         {market.status === 'ready' && (
           <>
+            <p className="mt-5 text-sm text-slate-600">
+              Prices are simulated and are not real market prices.
+            </p>
             <div className="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-2">
               <Watchlist stocks={watchedStocks} saving={market.saving} onRemove={market.unwatch} />
               <StockList
@@ -74,9 +77,6 @@ export function Dashboard() {
                 onRemove={market.unwatch}
               />
             </div>
-            <p className="mt-10 text-sm text-slate-600">
-              Prices are simulated and are not real market prices.
-            </p>
           </>
         )}
       </main>
