@@ -6,7 +6,7 @@ export function StartButton() {
   return (
     <Link
       to={user ? '/dashboard' : '/signup'}
-      className="inline-block rounded-lg bg-emerald-700 px-5 py-3 font-medium text-white hover:bg-emerald-800"
+      className="inline-block rounded-lg bg-action px-5 py-3 font-semibold text-action-ink outline-offset-2 outline-white hover:brightness-95"
     >
       {user ? 'Go to your dashboard' : 'Create an account'}
     </Link>

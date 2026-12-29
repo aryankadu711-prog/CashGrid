@@ -29,7 +29,7 @@ export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, foot
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
         {error && Object.keys(fieldErrors).length === 0 && (
-          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-red-800">
+          <p role="alert" className="rounded-lg bg-down-soft px-4 py-3 text-down">
             {error.message}
           </p>
         )}
@@ -46,11 +46,11 @@ export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, foot
                 name={name}
                 aria-invalid={Boolean(message)}
                 aria-describedby={message || hint ? `${name}-note` : undefined}
-                className="mt-1.5 block w-full rounded-lg border border-slate-400 px-3 py-2.5 focus:outline-2 focus:outline-offset-1 focus:outline-emerald-700 aria-invalid:border-red-600"
+                className="mt-1.5 block w-full rounded-lg border border-field px-3 py-2.5 focus:outline-2 focus:outline-offset-1 focus:outline-link aria-invalid:border-down"
                 {...input}
               />
               {(message || hint) && (
-                <p id={`${name}-note`} className={`mt-1.5 text-sm ${message ? 'text-red-700' : 'text-slate-600'}`}>
+                <p id={`${name}-note`} className={`mt-1.5 text-sm ${message ? 'text-down' : 'text-muted'}`}>
                   {message ?? hint}
                 </p>
               )}
@@ -61,13 +61,13 @@ export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, foot
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
+          className="w-full rounded-lg bg-action px-4 py-2.5 font-semibold text-action-ink hover:brightness-95 disabled:opacity-60"
         >
           {busy ? busyLabel : submitLabel}
         </button>
       </form>
 
-      <p className="mt-6 text-slate-600">{footer}</p>
+      <p className="mt-6 text-muted">{footer}</p>
     </div>
   );
 }

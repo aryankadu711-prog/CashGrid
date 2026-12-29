@@ -18,7 +18,7 @@ it('opens the dashboard after signing up', async () => {
   await userEvent.type(screen.getByLabelText('Password'), 'correct horse');
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
-  expect(await screen.findByText('Hello, Asha')).toBeTruthy();
+  expect(await screen.findByRole('heading', { name: 'Account value' })).toBeTruthy();
   expect(screen.getByText('₹1,00,000.00')).toBeTruthy();
 });
 

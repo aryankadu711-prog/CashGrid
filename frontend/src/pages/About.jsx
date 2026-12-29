@@ -10,17 +10,17 @@ export function About() {
     >
       <section>
         <h2 className="text-xl font-semibold">What is real and what is not</h2>
-        <p className="mt-3 text-slate-700">
+        <p className="mt-3 text-muted">
           The company names are real. The prices are not: the server makes them up in small random steps, and
           they don’t follow the stock market. Doing well here does not mean a real investment would do well.
         </p>
       </section>
       <section>
         <h2 className="text-xl font-semibold">How it is built</h2>
-        <p className="mt-3 text-slate-700">
+        <p className="mt-3 text-muted">
           CashGrid is a full-stack project made with MongoDB, Express, React and Node.js. The code is open for
           anyone to read{' '}
-          <a href={REPO_URL} className="font-medium text-emerald-700 underline">
+          <a href={REPO_URL} className="font-medium text-link underline">
             on GitHub
           </a>
           .

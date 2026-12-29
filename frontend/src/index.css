@@ -1,13 +1,46 @@
 @import 'tailwindcss';
 
-/* CashGrid's own colors. Each one becomes a Tailwind class, such as bg-brand-900.
-   Change a value here and it changes everywhere in the app. */
-@theme {
-  --color-canvas: #f1f5f2; /* behind the white panels */
-  --color-brand-950: #052a22; /* the menu */
-  --color-brand-900: #083a2f; /* the account summary */
-  --color-brand-800: #0e4f41;
-  --color-brand-200: #a9dcc8; /* quiet text on dark green */
-  --color-mint: #4fd6a0; /* money in stocks */
-  --color-marigold: #f5b32e; /* cash, and the watchlist star */
+/* CashGrid's colors. Each one becomes Tailwind classes, such as bg-card and text-muted.
+   Components use these names only, so changing a value here changes it everywhere. */
+@theme static {
+  --color-page: #ffffff; /* behind everything */
+  --color-card: #ffffff;
+  --color-soft: #f1f3fb; /* search box, and rows under the pointer */
+  --color-picked: #e6ebff; /* the chosen stock */
+  --color-line: #e4e6ef; /* thin lines between things */
+  --color-field: #858ca5; /* the edge of a form field */
+  --color-ink: #10142b; /* normal text */
+  --color-muted: #5a6078; /* quiet text */
+  --color-brand: #2140e8; /* the big blue area */
+  --color-link: #2140e8; /* links and the chart line */
+  --color-action: #ffc93c; /* the main button, always with text-action-ink */
+  --color-action-ink: #1b1600;
+  --color-up: #067a4b;
+  --color-up-soft: #e3f6ec;
+  --color-down: #c81e3a;
+  --color-down-soft: #fdeaed;
+}
+
+/* Dark mode: the same names with other values. ThemeContext.jsx sets data-theme. */
+[data-theme='dark'] {
+  color-scheme: dark; /* makes the browser's own parts dark too, such as scroll bars */
+  --color-page: #0d0f18;
+  --color-card: #171a27;
+  --color-soft: #212536;
+  --color-picked: #27305c;
+  --color-line: #2b3044;
+  --color-field: #737a98;
+  --color-ink: #f1f3fc;
+  --color-muted: #a5abc4;
+  --color-brand: #1b2fa6;
+  --color-link: #9aabff;
+  --color-up: #43d694;
+  --color-up-soft: #12382a;
+  --color-down: #ff8a9a;
+  --color-down-soft: #45202a;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
 }

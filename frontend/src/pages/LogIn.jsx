@@ -20,7 +20,7 @@ export function LogIn() {
       footer={
         <>
           New to CashGrid?{' '}
-          <Link to="/signup" className="font-medium text-emerald-700 underline">
+          <Link to="/signup" className="font-medium text-link underline">
             Create an account
           </Link>
         </>

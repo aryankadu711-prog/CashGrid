@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
+import { PageCard, PageTop } from '../components/Page.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
@@ -12,7 +13,7 @@ const valueOf = (holding) => holding.quantity * holding.pricePaise;
 
 function Profit({ invested, value }) {
   const profit = value - invested;
-  const color = profit > 0 ? 'text-emerald-700' : profit < 0 ? 'text-red-700' : 'text-slate-600';
+  const color = profit > 0 ? 'text-up' : profit < 0 ? 'text-down' : 'text-muted';
   return (
     <span className={color}>
       {formatChange(profit)} ({formatPercent(invested ? profit / invested : 0)})
@@ -33,49 +34,53 @@ export function Holdings() {
 
   return (
     <>
-      <OrderDone order={done} />
-      <h1 className="text-3xl font-semibold tracking-tight">Holdings</h1>
-      <LoadStatus status={status} what="holdings" onRetry={reload} />
-
-      {status === 'ready' && holdings.length === 0 && (
-        <p className="mt-4 text-slate-600">
-          You don’t own any stocks yet.{' '}
-          <Link to="/dashboard" className="font-medium text-emerald-700 underline">
-            Find one to buy
-          </Link>
-        </p>
-      )}
-
-      {status === 'ready' && holdings.length > 0 && (
-        <>
+      <PageTop>
+        <OrderDone order={done} />
+        <h1 className="text-4xl font-semibold tracking-tight">Holdings</h1>
+        {status === 'ready' && holdings.length > 0 && (
           <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
             <div>
-              <dt className="text-sm text-slate-600">Current value</dt>
+              <dt className="text-sm text-white/85">Current value</dt>
               <dd className="mt-0.5 text-xl font-semibold">{formatPaise(value)}</dd>
             </div>
             <div>
-              <dt className="text-sm text-slate-600">Invested</dt>
+              <dt className="text-sm text-white/85">Invested</dt>
               <dd className="mt-0.5 text-xl font-semibold">{formatPaise(invested)}</dd>
             </div>
             <div>
-              <dt className="text-sm text-slate-600">Profit or loss</dt>
+              <dt className="text-sm text-white/85">Profit or loss</dt>
               <dd className="mt-0.5 text-xl font-semibold">
-                <Profit invested={invested} value={value} />
+                {formatChange(value - invested)} ({formatPercent(invested ? (value - invested) / invested : 0)})
               </dd>
             </div>
           </dl>
+        )}
+      </PageTop>
 
-          <ul className="mt-6 border-t border-slate-200">
+      <PageCard>
+        <LoadStatus status={status} what="holdings" onRetry={reload} />
+
+        {status === 'ready' && holdings.length === 0 && (
+          <p className="p-6 text-muted">
+            You don’t own any stocks yet.{' '}
+            <Link to="/dashboard" className="font-medium text-link underline">
+              Find one to buy
+            </Link>
+          </p>
+        )}
+
+        {status === 'ready' && holdings.length > 0 && (
+          <ul className="px-4 sm:px-6">
             {holdings.map((holding) => (
               <li
                 key={holding.symbol}
-                className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-slate-200 py-4"
+                className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line py-4 last:border-b-0"
               >
                 <div className="min-w-0 flex-1">
                   <Link to={`/stocks/${holding.symbol}`} className="font-medium hover:underline">
                     {holding.symbol}
                   </Link>
-                  <p className="text-sm text-slate-600 tabular-nums">
+                  <p className="text-sm text-muted tabular-nums">
                     {holding.quantity} at {formatPaise(holding.investedPaise / holding.quantity)} average
                   </p>
                 </div>
@@ -90,7 +95,7 @@ export function Holdings() {
                     type="button"
                     onClick={() => setOrder({ stock: holding, side: 'BUY' })}
                     aria-label={`Buy ${holding.symbol}`}
-                    className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-medium text-emerald-800 hover:bg-emerald-50"
+                    className="rounded-lg bg-action px-3.5 py-1.5 text-sm font-semibold text-action-ink hover:brightness-95"
                   >
                     Buy
                   </button>
@@ -98,7 +103,7 @@ export function Holdings() {
                     type="button"
                     onClick={() => setOrder({ stock: holding, side: 'SELL', owned: holding.quantity })}
                     aria-label={`Sell ${holding.symbol}`}
-                    className="rounded-lg border border-red-700 px-3 py-1.5 text-sm font-medium text-red-800 hover:bg-red-50"
+                    className="rounded-lg border border-down px-3.5 py-1.5 text-sm font-semibold text-down hover:bg-down-soft"
                   >
                     Sell
                   </button>
@@ -106,8 +111,8 @@ export function Holdings() {
               </li>
             ))}
           </ul>
-        </>
-      )}
+        )}
+      </PageCard>
 
       {order && (
         <OrderDialog

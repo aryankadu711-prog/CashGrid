@@ -8,7 +8,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 
 | Dashboard | Holdings |
 | --- | --- |
-| ![The dashboard with the account value, the practice market, a watchlist and all stocks](docs/screenshots/dashboard.png) | ![The holdings page with profit and loss](docs/screenshots/holdings.png) |
+| ![The dashboard with the account value, a list of stocks and a price chart](docs/screenshots/dashboard.png) | ![The holdings page with profit and loss](docs/screenshots/holdings.png) |
 
 ## What it does
 

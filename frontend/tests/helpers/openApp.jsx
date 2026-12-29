@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, vi } from 'vitest';
 import { App } from '../../src/App.jsx';
 import { AuthProvider } from '../../src/context/AuthContext.jsx';
+import { ThemeProvider } from '../../src/context/ThemeContext.jsx';
 
 // jsdom, the pretend browser in these tests, can't open or close <dialog> yet.
 HTMLDialogElement.prototype.showModal = function showModal() {
@@ -25,6 +26,8 @@ export const emptyMarket = {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });
 
 // Opens the app at a URL with a pretend server.
@@ -36,9 +39,11 @@ export function openApp(url, answers) {
   });
   render(
     <MemoryRouter initialEntries={[url]}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </ThemeProvider>
     </MemoryRouter>,
   );
 }

@@ -14,16 +14,17 @@ const base = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks: [itc] }],
   'GET /api/watchlist': [200, { symbols: ['ITC'] }],
+  'GET /api/stocks/ITC/history': [200, { stock: itc, points: [] }],
   'GET /api/holdings': [200, { holdings: [{ ...itc, quantity: 2, investedPaise: 100_000 }] }],
 };
 const moved = [{ symbol: 'ITC', pricePaise: 55_000, previousClosePaise: 50_000 }];
 
 it('moves prices on the dashboard and in an open order window', async () => {
   openApp('/dashboard', base);
-  await userEvent.click((await screen.findAllByRole('button', { name: 'Buy ITC' }))[0]);
+  await userEvent.click(await screen.findByRole('button', { name: 'Buy ITC' }));
   sendPrices(moved);
 
-  expect(screen.getAllByText('+10.00%')).toHaveLength(3); // the market grid, the watchlist and all stocks
+  expect(screen.getAllByText('+10.00%')).toHaveLength(2); // the list and the chosen stock
   expect(within(screen.getByRole('dialog')).getByText('₹550.00')).toBeTruthy();
 });
 
