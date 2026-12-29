@@ -5,17 +5,21 @@ import { OrderDone } from '../components/OrderDone.jsx';
 import { StockList } from '../components/StockList.jsx';
 import { Watchlist } from '../components/Watchlist.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { usePrices } from '../context/PricesContext.jsx';
 import { useMarket } from '../hooks/useMarket.js';
 
 export function Dashboard() {
   const { user } = useAuth();
   const market = useMarket();
+  const { withLivePrice } = usePrices();
   const [order, setOrder] = useState(null); // the order window that is open
   const [done, setDone] = useState(null); // the last finished order
 
+  const stocks = market.stocks.map(withLivePrice);
+
   // The watchlist holds symbols, so look up the stock for each one.
   const watchedStocks = market.watched
-    .map((symbol) => market.stocks.find((stock) => stock.symbol === symbol))
+    .map((symbol) => stocks.find((stock) => stock.symbol === symbol))
     .filter(Boolean);
 
   const buy = (stock) => setOrder({ stock, side: 'BUY' });
@@ -38,7 +42,7 @@ export function Dashboard() {
         <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-2">
           <Watchlist stocks={watchedStocks} saving={market.saving} onRemove={market.unwatch} onBuy={buy} />
           <StockList
-            stocks={market.stocks}
+            stocks={stocks}
             watched={market.watched}
             saving={market.saving}
             onAdd={market.watch}

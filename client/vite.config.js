@@ -7,7 +7,10 @@ export default defineConfig({
   server: {
     // Sends any request that starts with /api on to the Express server.
     // If you change PORT in server/.env, change it here too.
-    proxy: { '/api': 'http://localhost:4000' },
+    proxy: {
+      '/api': 'http://localhost:4000',
+      '/socket.io': { target: 'http://localhost:4000', ws: true }, // live prices
+    },
   },
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', setupFiles: './tests/helpers/setup.js' },
 });

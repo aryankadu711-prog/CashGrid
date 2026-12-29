@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Price } from './Price.jsx';
 
 export function StockRow({ stock, isWatched, onToggleWatch, onBuy, busy }) {
@@ -24,7 +25,9 @@ export function StockRow({ stock, isWatched, onToggleWatch, onBuy, busy }) {
         </svg>
       </button>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{stock.symbol}</span>
+        <Link to={`/stocks/${stock.symbol}`} className="block truncate font-medium hover:underline">
+          {stock.symbol}
+        </Link>
         <span className="block truncate text-sm text-slate-600">{stock.name}</span>
       </span>
       <Price stock={stock} />

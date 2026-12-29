@@ -8,6 +8,7 @@ const stockSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     pricePaise: paise,
     previousClosePaise: paise, // the last price of the day before, used to show the change
+    tradingDay: String, // the day the current price belongs to, such as 2026-12-29
   },
   { timestamps: true },
 );

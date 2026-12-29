@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { usePrices } from '../context/PricesContext.jsx';
 import { api } from '../lib/api.js';
 import { formatPaise } from '../lib/money.js';
 
 // The buy and sell window. order is { stock, side, owned }, where owned is only needed to sell.
-export function OrderDialog({ order: { stock, side, owned }, onClose, onDone }) {
+export function OrderDialog({ order: { stock: chosenStock, side, owned }, onClose, onDone }) {
+  const stock = usePrices().withLivePrice(chosenStock); // keeps moving while the window is open
   const { user, updateCash, sessionExpired } = useAuth();
   const dialog = useRef(null);
   const [quantity, setQuantity] = useState('1');
@@ -82,7 +84,7 @@ export function OrderDialog({ order: { stock, side, owned }, onClose, onDone }) 
         </p>
 
         <p className="mt-5 flex justify-between gap-4 border-t border-slate-200 pt-4">
-          <span>{side === 'BUY' ? 'You pay' : 'You receive'}</span>
+          <span>{side === 'BUY' ? 'You pay about' : 'You receive about'}</span>
           <span className="font-semibold tabular-nums">
             {isValid ? formatPaise(count * stock.pricePaise) : '–'}
           </span>
