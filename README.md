@@ -2,7 +2,7 @@
 
 A paper-trading app: practise buying and selling stocks with virtual money and simulated prices. Built with MongoDB, Express, React and Node.js.
 
-**Status:** early development. People can sign up, log in and see their virtual cash. Trading comes next.
+**Status:** early development. People can sign up, browse and search stocks, and keep a watchlist. Buying and selling comes next.
 
 ## Run it on your computer
 
@@ -37,7 +37,7 @@ Open http://localhost:5173. The server runs at http://localhost:4000.
 ## Folders
 
 ```
-client/   React app: pages, components, context, and calls to the backend
+client/   React app: pages, components, context, hooks, and calls to the backend
 server/   Express app: routes, controllers, services, models, middleware and settings
 ```
 

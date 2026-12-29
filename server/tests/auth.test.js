@@ -1,25 +1,11 @@
 import jwt from 'jsonwebtoken';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import mongoose from 'mongoose';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { app } from '../src/app.js';
 import { User } from '../src/models/User.js';
+import { useDatabase } from './helpers/db.js';
 
-let mongo;
-
-beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
-  await User.init(); // wait until the unique email rule is in place
-});
-
-afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo?.stop();
-});
-
-beforeEach(() => User.deleteMany());
+useDatabase();
 
 const asha = { name: 'Asha', email: 'asha@example.com', password: 'correct horse' };
 const signUp = (body = asha, agent = request(app)) => agent.post('/api/auth/signup').send(body);

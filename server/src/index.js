@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { app } from './app.js';
 import { env } from './config/env.js';
+import { addMissingStocks } from './services/stock.service.js';
 
 // Connect to the database first, so the server never accepts requests it can't answer.
 try {
@@ -11,6 +12,7 @@ try {
   process.exit(1);
 }
 console.log(`Connected to database "${mongoose.connection.name}"`);
+await addMissingStocks();
 
 const server = app.listen(env.port, (error) => {
   if (error) throw error;
