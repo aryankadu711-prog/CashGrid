@@ -1,6 +1,10 @@
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
+import helmet from 'helmet';
+import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { serveClient } from './middleware/serveClient.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 
@@ -8,11 +12,17 @@ import { healthRouter } from './routes/health.routes.js';
 // Keeping them apart lets the tests use the app without opening a port.
 export const app = express();
 
+app.use(helmet()); // adds headers that tell browsers to block common attacks
 app.use(express.json()); // turns JSON sent by the browser into req.body
 app.use(cookieParser()); // turns the Cookie header into req.cookies
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api', notFound); // an unknown /api address gets JSON, not a web page
+
+if (env.isProduction) {
+  app.use(serveClient(fileURLToPath(new URL('../../client/dist', import.meta.url))));
+}
 
 // These go last: they only run when nothing above has answered.
 app.use(notFound);
