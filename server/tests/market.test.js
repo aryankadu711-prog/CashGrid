@@ -3,18 +3,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app.js';
 import { Stock } from '../src/models/Stock.js';
 import { addMissingStocks } from '../src/services/stock.service.js';
-import { useDatabase } from './helpers/db.js';
+import { newUser, useDatabase } from './helpers/db.js';
 
 useDatabase();
 beforeEach(addMissingStocks);
-
-async function newUser(name) {
-  const agent = request.agent(app);
-  await agent
-    .post('/api/auth/signup')
-    .send({ name, email: `${name}@example.com`, password: 'correct horse' });
-  return agent;
-}
 
 const symbols = async (agent) => (await agent.get('/api/watchlist')).body.symbols;
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StockRow } from './StockRow.jsx';
 
-export function StockList({ stocks, watched, saving, onAdd, onRemove }) {
+export function StockList({ stocks, watched, saving, onAdd, onRemove, onBuy }) {
   const [search, setSearch] = useState('');
 
   // Not state: it can always be worked out from stocks and search.
@@ -31,8 +31,9 @@ export function StockList({ stocks, watched, saving, onAdd, onRemove }) {
               <StockRow
                 key={stock.symbol}
                 stock={stock}
-                action={isWatched ? 'Remove' : 'Add'}
-                onAction={() => (isWatched ? onRemove : onAdd)(stock.symbol)}
+                isWatched={isWatched}
+                onToggleWatch={() => (isWatched ? onRemove : onAdd)(stock.symbol)}
+                onBuy={() => onBuy(stock)}
                 busy={saving.includes(stock.symbol)}
               />
             );

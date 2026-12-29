@@ -4,6 +4,16 @@ import { afterEach, vi } from 'vitest';
 import { App } from '../../src/App.jsx';
 import { AuthProvider } from '../../src/context/AuthContext.jsx';
 
+// jsdom, the pretend browser in these tests, can't open or close <dialog> yet.
+HTMLDialogElement.prototype.showModal = function showModal() {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function close() {
+  this.open = false;
+  this.dispatchEvent(new Event('close'));
+};
+window.scrollTo = () => {};
+
 export const asha = { id: '1', name: 'Asha', email: 'asha@example.com', cashPaise: 1_00_00_000 };
 
 export const emptyMarket = {

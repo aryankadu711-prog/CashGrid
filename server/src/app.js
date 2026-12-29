@@ -7,6 +7,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { serveClient } from './middleware/serveClient.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
+import { holdingRouter, orderRouter } from './routes/order.routes.js';
 import { stockRouter } from './routes/stock.routes.js';
 import { watchlistRouter } from './routes/watchlist.routes.js';
 
@@ -22,6 +23,8 @@ app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/stocks', stockRouter);
 app.use('/api/watchlist', watchlistRouter);
+app.use('/api/orders', orderRouter);
+app.use('/api/holdings', holdingRouter);
 app.use('/api', notFound); // an unknown /api address gets JSON, not a web page
 
 if (env.isProduction) {
