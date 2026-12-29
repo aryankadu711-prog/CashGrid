@@ -1,0 +1,16 @@
+# Installed packages: npm can always download these again
+node_modules/
+
+# Secrets: never commit these. .env.example is safe because it has no real values
+.env
+.env.*
+!.env.example
+
+# Generated files
+dist/
+coverage/
+*.log
+
+# Computer and editor files
+.DS_Store
+.vscode/
