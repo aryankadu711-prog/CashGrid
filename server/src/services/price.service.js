@@ -68,7 +68,13 @@ export async function fillPriceHistory(now = Date.now()) {
     }
     snapshots.push({ time: startOfMinute(now - minutesAgo * MINUTE), prices: { ...prices } });
   }
-  await PriceSnapshot.insertMany(snapshots);
+
+  try {
+    await PriceSnapshot.insertMany(snapshots, { ordered: false });
+  } catch (error) {
+    // 11000 means the time is taken: another copy of the server filled it at the same moment.
+    if (error.code !== 11000) throw error;
+  }
 }
 
 // Oldest first, as { time, pricePaise }, with time in seconds.

@@ -1,11 +1,13 @@
 import { Link } from 'react-router';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatPaise } from '../lib/money.js';
 
 const dateTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function Orders() {
+  usePageTitle('Orders');
   const { status, data, reload } = useApi('/orders');
   const orders = data?.orders ?? [];
 

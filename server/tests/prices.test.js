@@ -74,6 +74,11 @@ describe('history', () => {
     expect(body.points.every((point, i) => i === 0 || point.time > body.points[i - 1].time)).toBe(true);
   });
 
+  it('is filled once when two servers start together', async () => {
+    await Promise.all([fillPriceHistory(NOON), fillPriceHistory(NOON)]);
+    expect(await PriceSnapshot.countDocuments()).toBe(288);
+  });
+
   it('refuses visitors and unknown stocks', async () => {
     expect((await request(app).get('/api/stocks/TCS/history')).status).toBe(401);
     expect((await (await newUser('asha')).get('/api/stocks/NOPE/history')).status).toBe(404);
