@@ -5,6 +5,7 @@ import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
 
 const valueOf = (holding) => holding.quantity * holding.pricePaise;
@@ -20,6 +21,7 @@ function Profit({ invested, value }) {
 }
 
 export function Holdings() {
+  usePageTitle('Holdings');
   const { status, data, refresh, reload } = useApi('/holdings');
   const [order, setOrder] = useState(null);
   const [done, setDone] = useState(null);

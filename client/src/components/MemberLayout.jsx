@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { PricesProvider } from '../context/PricesContext.jsx';
 import { formatPaise } from '../lib/money.js';
 import { Header } from './Header.jsx';
+import { SkipLink } from './SkipLink.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
 
 const pages = [
@@ -29,6 +30,7 @@ export function MemberLayout() {
   return (
     <PricesProvider>
       <div className="min-h-screen bg-white text-slate-900">
+        <SkipLink />
         <Header>
           <button type="button" onClick={handleLogOut} className="font-medium text-slate-700 hover:text-slate-950">
             Log out
@@ -58,7 +60,7 @@ export function MemberLayout() {
           </div>
         </div>
 
-        <main className="mx-auto max-w-5xl px-6 pt-8 pb-16">
+        <main id="content" className="mx-auto max-w-5xl px-6 pt-8 pb-16">
           {error && (
             <p role="alert" className="mb-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">
               {error}

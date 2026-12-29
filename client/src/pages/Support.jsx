@@ -1,0 +1,51 @@
+import { REPO_URL } from '../components/PublicLayout.jsx';
+import { TextPage } from '../components/TextPage.jsx';
+
+const questions = [
+  {
+    question: 'Can I lose or win real money?',
+    answer: 'No. All cash in CashGrid is virtual. You can’t add real money or take any out.',
+  },
+  {
+    question: 'Why is a price different from the real market?',
+    answer: 'Prices are simulated. They start from made-up values and move in small random steps.',
+  },
+  {
+    question: 'Why did my order cost slightly more or less than the window showed?',
+    answer:
+      'Prices keep moving. An order uses the price at the moment it reaches the server, and the message afterwards shows the exact total.',
+  },
+  {
+    question: 'Why is the site slow to open sometimes?',
+    answer: 'It goes to sleep when nobody has used it for a while. The first visit can take about a minute.',
+  },
+  {
+    question: 'I forgot my password. Can I reset it?',
+    answer: 'Not yet. For now, you can create a new account with a different email.',
+  },
+];
+
+export function Support() {
+  return (
+    <TextPage title="Support" intro="Answers to common questions about CashGrid.">
+      <div className="border-t border-slate-200">
+        {questions.map(({ question, answer }) => (
+          <details key={question} className="border-b border-slate-200 py-4">
+            <summary className="cursor-pointer font-medium">{question}</summary>
+            <p className="mt-3 text-slate-700">{answer}</p>
+          </details>
+        ))}
+      </div>
+      <section>
+        <h2 className="text-xl font-semibold">Found a problem?</h2>
+        <p className="mt-3 text-slate-700">
+          Describe it in{' '}
+          <a href={`${REPO_URL}/issues`} className="font-medium text-emerald-700 underline">
+            a GitHub issue
+          </a>
+          . Issues are public, so please leave out your email and password.
+        </p>
+      </section>
+    </TextPage>
+  );
+}

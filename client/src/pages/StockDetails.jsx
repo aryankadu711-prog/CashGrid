@@ -6,6 +6,7 @@ import { OrderDone } from '../components/OrderDone.jsx';
 import { StockChart } from '../components/StockChart.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
 
 // key makes React start fresh when the address changes to another stock.
@@ -15,6 +16,7 @@ export function StockDetails() {
 }
 
 function Details({ symbol }) {
+  usePageTitle(symbol);
   const { status, data, reload } = useApi(`/stocks/${encodeURIComponent(symbol)}/history`);
   const { withLivePrice } = usePrices();
   const [order, setOrder] = useState(null);

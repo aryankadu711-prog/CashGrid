@@ -7,8 +7,10 @@ import { Watchlist } from '../components/Watchlist.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useMarket } from '../hooks/useMarket.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export function Dashboard() {
+  usePageTitle('Dashboard');
   const { user } = useAuth();
   const market = useMarket();
   const { withLivePrice } = usePrices();
