@@ -2,6 +2,7 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app.js';
 import { Stock } from '../src/models/stock.model.js';
+import { pricesOf } from '../src/services/exchange.service.js';
 import { addMissingStocks } from '../src/services/stock.service.js';
 import { newUser, useDatabase } from './helpers/db.js';
 
@@ -28,10 +29,9 @@ describe('stocks', () => {
     expect(body.stocks.find((stock) => stock.symbol === 'TCS')).toEqual({
       symbol: 'TCS',
       name: 'Tata Consultancy Services',
-      pricePaise: 312400,
-      previousClosePaise: 315860,
+      prices: pricesOf({ pricePaise: 312400, previousClosePaise: 315860 }),
     });
-    expect(body.stocks.every((stock) => Number.isInteger(stock.pricePaise))).toBe(true);
+    expect(body.stocks.every((stock) => Number.isInteger(stock.prices.BSE.pricePaise))).toBe(true);
   });
 
   it('keeps current prices when the server restarts', async () => {

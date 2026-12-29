@@ -13,6 +13,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 ## What it does
 
 - **Accounts:** sign up and log in, with ₹1,00,000 of virtual cash to start.
+- **NSE and BSE:** a section for each exchange, with its own simulated prices. Shares bought on one can be sold on the other.
 - **Trading:** buy and sell, with holdings, profit or loss, and order history.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
 - **Stocks:** search, a personal watchlist, and a line or candle price chart for each stock.
@@ -29,8 +30,9 @@ flowchart LR
 A few decisions worth knowing about:
 
 - **Trades use database transactions.** Cash, holdings and the order record change together or not at all. Tests send several orders at the same moment to check that nobody can overspend or sell the same shares twice.
-- **The server decides the price and the user.** The browser only sends which stock, buy or sell, and how many.
+- **The server decides the price and the user.** The browser only sends which stock, which exchange, buy or sell, and how many.
 - **Money is stored in paise as whole numbers,** because decimals like 0.1 + 0.2 don't add up exactly in JavaScript.
+- **Only the NSE price is stored.** The BSE price is worked out from it, so both exchanges share one price history.
 - **Logins use a signed `httpOnly` cookie,** which JavaScript on the page can't read. Passwords are stored as bcrypt hashes.
 - **Prices rest when nobody is connected,** which saves work for the free database.
 
@@ -127,7 +129,7 @@ All addresses start with `/api`. Everything except health, sign up, login and lo
 | `POST /auth/signup`, `POST /auth/login`, `POST /auth/logout` | Start or end a session |
 | `GET /auth/me` | The logged-in user and their cash |
 | `GET /stocks` | All stocks with their prices |
-| `GET /stocks/:symbol/history` | One stock with its past prices |
+| `GET /stocks/:symbol/history?exchange=NSE` | One stock with its past prices |
 | `GET /watchlist` | The symbols in the user's watchlist |
 | `PUT /watchlist/:symbol`, `DELETE /watchlist/:symbol` | Add or remove a stock |
 | `GET /orders`, `POST /orders` | List orders, or buy and sell |

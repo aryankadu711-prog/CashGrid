@@ -17,6 +17,12 @@ window.scrollTo = () => {};
 
 export const asha = { id: '1', name: 'Asha', email: 'asha@example.com', cashPaise: 1_00_00_000 };
 
+// The prices of one stock, as the server sends them. BSE is ₹1 higher.
+export const pricesOf = (pricePaise, previousClosePaise) => ({
+  NSE: { pricePaise, previousClosePaise },
+  BSE: { pricePaise: pricePaise + 100, previousClosePaise: previousClosePaise + 100 },
+});
+
 export const emptyMarket = {
   'GET /api/stocks': [200, { stocks: [] }],
   'GET /api/watchlist': [200, { symbols: [] }],

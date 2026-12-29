@@ -1,19 +1,19 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { asha, openApp } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
 
 vi.mock('../src/components/StockChart.jsx', () => ({ StockChart: () => null })); // needs a canvas
 
-const itc = { symbol: 'ITC', name: 'ITC Limited', pricePaise: 50_000, previousClosePaise: 50_000 };
+const itc = { symbol: 'ITC', name: 'ITC Limited', prices: pricesOf(50_000, 50_000) };
 const base = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks: [itc] }],
   'GET /api/watchlist': [200, { symbols: [] }],
-  'GET /api/stocks/ITC/history': [200, { stock: itc, points: [] }],
+  'GET /api/stocks/ITC/history?exchange=NSE': [200, { exchange: 'NSE', stock: itc, points: [] }],
   'GET /api/holdings': [200, { holdings: [{ ...itc, quantity: 4, investedPaise: 160_000 }] }],
 };
-const order = { id: '9', symbol: 'ITC', quantity: 3, pricePaise: 50_000, createdAt: '2026-12-29T10:00:00Z' };
+const order = { id: '9', symbol: 'ITC', exchange: 'NSE', quantity: 3, pricePaise: 50_000, createdAt: '2026-12-29T10:00:00Z' };
 
 const typeQuantity = async (value) => {
   const input = screen.getByLabelText('Number of shares');
@@ -32,7 +32,7 @@ it('buys a stock and shows the new balance', async () => {
   expect(dialog.getByText('₹1,500.00')).toBeTruthy();
   await userEvent.click(dialog.getByRole('button', { name: 'Buy' }));
 
-  expect(await screen.findByText('Bought 3 ITC for ₹1,500.00.')).toBeTruthy();
+  expect(await screen.findByText('Bought 3 ITC on NSE for ₹1,500.00.')).toBeTruthy();
   expect(screen.getByText('₹98,500.00')).toBeTruthy();
   expect(screen.queryByRole('dialog')).toBeNull();
 });
@@ -70,7 +70,7 @@ it('shows holdings with their profit, and sells', async () => {
   const dialog = within(screen.getByRole('dialog', { name: 'Sell ITC' }));
   expect(dialog.getByText('You own 4')).toBeTruthy();
   await userEvent.click(dialog.getByRole('button', { name: 'Sell' }));
-  expect(await screen.findByText('Sold 3 ITC for ₹1,500.00.')).toBeTruthy();
+  expect(await screen.findByText('Sold 3 ITC on NSE for ₹1,500.00.')).toBeTruthy();
 });
 
 it('lists orders', async () => {

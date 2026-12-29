@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { asha, openApp } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
 
 // The chart draws on a canvas, which these tests don't have. The browser check covers it.
 vi.mock('../src/components/StockChart.jsx', () => ({
@@ -9,9 +9,9 @@ vi.mock('../src/components/StockChart.jsx', () => ({
 }));
 
 const stocks = [
-  { symbol: 'INFY', name: 'Infosys', pricePaise: 11000, previousClosePaise: 10000 },
-  { symbol: 'NESTLEIND', name: 'Nestle India', pricePaise: 5000, previousClosePaise: 5000 },
-  { symbol: 'TCS', name: 'Tata Consultancy Services', pricePaise: 9000, previousClosePaise: 10000 },
+  { symbol: 'INFY', name: 'Infosys', prices: pricesOf(11000, 10000) },
+  { symbol: 'NESTLEIND', name: 'Nestle India', prices: pricesOf(5000, 5000) },
+  { symbol: 'TCS', name: 'Tata Consultancy Services', prices: pricesOf(9000, 10000) },
 ];
 
 const market = {
@@ -21,8 +21,8 @@ const market = {
   'GET /api/holdings': [200, { holdings: [{ ...stocks[0], quantity: 100, investedPaise: 1_000_000 }] }],
   ...Object.fromEntries(
     stocks.map((stock) => [
-      `GET /api/stocks/${stock.symbol}/history`,
-      [200, { stock, points: [{ time: 60, pricePaise: 10000 }] }],
+      `GET /api/stocks/${stock.symbol}/history?exchange=NSE`,
+      [200, { exchange: 'NSE', stock, points: [{ time: 60, pricePaise: 10000 }] }],
     ]),
   ),
 };

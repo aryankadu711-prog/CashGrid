@@ -7,7 +7,7 @@ export function OrderDone({ order }) {
     <div role="status">
       {order && (
         <p className="mb-6 rounded-lg bg-up-soft px-4 py-3 text-up">
-          {order.side === 'BUY' ? 'Bought' : 'Sold'} {order.quantity} {order.symbol} for{' '}
+          {order.side === 'BUY' ? 'Bought' : 'Sold'} {order.quantity} {order.symbol} on {order.exchange} for{' '}
           {formatPaise(order.quantity * order.pricePaise)}.
         </p>
       )}

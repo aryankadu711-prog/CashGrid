@@ -28,7 +28,7 @@ export function Holdings() {
   const [done, setDone] = useState(null);
 
   const { withLivePrice } = usePrices();
-  const holdings = (data?.holdings ?? []).map(withLivePrice);
+  const holdings = (data?.holdings ?? []).map((holding) => withLivePrice(holding)) // at NSE prices;
   const invested = holdings.reduce((sum, holding) => sum + holding.investedPaise, 0);
   const value = holdings.reduce((sum, holding) => sum + valueOf(holding), 0);
 

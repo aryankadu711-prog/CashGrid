@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
 
@@ -8,15 +8,19 @@ export function useApi(path) {
   const { sessionExpired } = useAuth();
   const [status, setStatus] = useState('loading'); // 'loading', 'ready' or 'error'
   const [data, setData] = useState(null);
+  const latestPath = useRef(path);
 
   // Keeps the old data on the screen while the new data loads.
   const refresh = useCallback(async () => {
+    latestPath.current = path;
     try {
-      setData(await api(path));
+      const answer = await api(path);
+      if (latestPath.current !== path) return; // the page has asked for something else since
+      setData(answer);
       setStatus('ready');
     } catch (err) {
       if (err.status === 401) sessionExpired();
-      else setStatus('error');
+      else if (latestPath.current === path) setStatus('error');
     }
   }, [path, sessionExpired]);
 
