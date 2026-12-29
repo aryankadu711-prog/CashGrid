@@ -48,46 +48,73 @@ A few decisions worth knowing about:
 
 You need [Node.js](https://nodejs.org) 22.22 or newer (26 recommended) and a MongoDB database, such as a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster.
 
+`frontend` and `backend` are two separate Node.js projects. Each has its own `package.json`, and you run each one in its own terminal.
+
 ```bash
 git clone https://github.com/aryankadu711-prog/CashGrid.git
 cd CashGrid
-npm ci
-cp server/.env.example server/.env
 ```
 
-`npm ci` installs the exact versions in `package-lock.json`. Use `npm install <name>` only to add a new package.
+**Terminal 1, the backend**
 
-Open `server/.env` and fill in `MONGODB_URI` and `JWT_SECRET`. The comments in the file explain where to get them. Then start the app:
+```bash
+cd backend
+npm ci
+cp .env.example .env
+```
+
+Open `backend/.env` and fill in `MONGODB_URI` and `JWT_SECRET`. The comments in the file explain where to get them. Then start the server:
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:5173. The server runs at http://localhost:4000.
+**Terminal 2, the frontend**
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Starts the client and the server together |
-| `npm test` | Runs all tests. They use a temporary database, never yours. The first run downloads MongoDB. |
-| `npm run build` | Builds the client for deployment |
-| `npm start` | Starts only the server |
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173. The backend runs at http://localhost:4000.
+
+`npm ci` installs the exact versions in `package-lock.json`. Use `npm install <name>` only to add a new package.
+
+| Command | Folder | What it does |
+| --- | --- | --- |
+| `npm run dev` | both | Starts that part and restarts it when you save a file |
+| `npm test` | both | Runs the tests. The backend uses a temporary database, never yours. Its first run downloads MongoDB. |
+| `npm start` | `backend` | Starts the server without watching for changes |
+| `npm run build` | `frontend` | Builds the pages for deployment |
 
 ## Folders
 
 ```
-client/src/
-  pages/        One file for each page
-  components/   Parts that pages are made of
-  context/      Data shared by all pages: the user and live prices
-  hooks/        Reusable logic, such as loading data
-  lib/          Calls to the backend and money formatting
-server/src/
-  routes/       Which URL goes where, and what input is allowed
-  controllers/  Read the request and send the response
-  services/     The rules, such as buying and selling
-  models/       What each kind of data looks like
-  middleware/   Login check, input check and errors
-  live/         Sends live prices
+backend/
+  server.js       Starts here: connects to the database, then starts the app
+  .env            Your secrets (never committed)
+  src/
+    app.js        Builds the Express app and connects the routes
+    routes/       Which URL goes where, and what input is allowed
+    middlewares/  Checks that run before a controller, such as login
+    controllers/  Read the request and send the response
+    services/     The rules, such as buying and selling
+    models/       What each kind of data looks like
+    db/           The database connection and the starter stocks
+    config/       Reads the settings in .env
+  tests/
+frontend/
+  index.html
+  src/
+    main.jsx      Starts here: puts React on the page
+    App.jsx       Which page belongs to which URL
+    pages/        One file for each page
+    components/   Parts that pages are made of
+    context/      Data shared by all pages: the user and live prices
+    hooks/        Reusable logic, such as loading data
+    lib/          Calls to the backend and money formatting
+  tests/
 ```
 
 ## API
@@ -108,7 +135,7 @@ All addresses start with `/api`. Everything except health, sign up, login and lo
 
 ## Deployment
 
-`render.yaml` describes the site for [Render](https://render.com). Render builds the client, and Express serves it together with the API, so the app has one address. Each change on `main` goes online after its tests pass.
+`render.yaml` describes the site for [Render](https://render.com). Render builds the frontend, and Express serves it together with the API, so the app has one address. Each change on `main` goes online after its tests pass.
 
 `MONGODB_URI` is entered in Render, never in the code. Render creates `JWT_SECRET` itself.
 
