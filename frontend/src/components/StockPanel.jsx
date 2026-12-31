@@ -1,19 +1,13 @@
-import { lazy, Suspense } from 'react';
 import { Link } from 'react-router';
-import { useApi } from '../hooks/useApi.js';
+import { useStockPrices } from '../hooks/useStockPrices.js';
 import { formatPaise } from '../lib/money.js';
 import { Change } from './Change.jsx';
-import { LoadStatus } from './LoadStatus.jsx';
-
-// The chart library is large, so the browser downloads it after the rest of the page.
-const StockChart = lazy(() => import('./StockChart.jsx').then((file) => ({ default: file.StockChart })));
+import { ChartPanel } from './ChartPanel.jsx';
 
 // The chosen stock on the dashboard, with its chart.
 export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
   const { symbol, exchange } = stock;
-  const { status, data, reload } = useApi(
-    `/stocks/${encodeURIComponent(symbol)}/history?exchange=${exchange}`,
-  );
+  const { minutes, daily } = useStockPrices(symbol, exchange);
 
   return (
     <section aria-label="Chosen stock" className="min-w-0 p-4 sm:p-6">
@@ -61,14 +55,8 @@ export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
         </div>
       </div>
 
-      {/* The fixed height stops the page from jumping while a chart loads. */}
-      <div className="mt-5 h-72 sm:h-96">
-        <LoadStatus status={status} what="chart" onRetry={reload} />
-        {status === 'ready' && (
-          <Suspense fallback={<LoadStatus status="loading" what="chart" />}>
-            <StockChart points={data.points} pricePaise={stock.pricePaise} kind="line" />
-          </Suspense>
-        )}
+      <div className="mt-6">
+        <ChartPanel minutes={minutes} daily={daily} pricePaise={stock.pricePaise} />
       </div>
     </section>
   );
