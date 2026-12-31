@@ -16,6 +16,15 @@ export function pointsOn(exchange, points) {
   return points.map(({ time, pricePaise }) => ({ time, pricePaise: priceOn[exchange](pricePaise) }));
 }
 
+// Turns NSE candles into candles on the chosen exchange. The highest and lowest are worked
+// out again, because each BSE price differs a little from its NSE price.
+export function candlesOn(exchange, candles) {
+  return candles.map(({ time, ...prices }) => {
+    const [open, high, low, close] = [prices.open, prices.high, prices.low, prices.close].map(priceOn[exchange]);
+    return { time, open, high: Math.max(open, high, low, close), low: Math.min(open, high, low, close), close };
+  });
+}
+
 // Gives { NSE: { pricePaise, previousClosePaise }, BSE: { … } } for one stock.
 export function pricesOf({ pricePaise, previousClosePaise }) {
   return Object.fromEntries(
