@@ -2,14 +2,14 @@ const names = { NSE: 'National Stock Exchange', BSE: 'Bombay Stock Exchange' };
 
 export function ExchangeSwitch({ exchange, onChange }) {
   return (
-    <div role="group" aria-label="Exchange" className="inline-flex rounded-lg border border-line p-0.5">
+    <div role="group" aria-label="Exchange" className="inline-flex gap-2">
       {Object.keys(names).map((name) => (
         <button
           key={name}
           type="button"
           aria-pressed={exchange === name}
           onClick={() => onChange(name)}
-          className="rounded-md px-5 py-1.5 font-semibold text-muted outline-link hover:text-ink aria-pressed:bg-picked aria-pressed:text-ink"
+          className="rounded-full border border-line px-4 py-1.5 font-medium outline-offset-2 outline-link hover:bg-soft aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-action-ink"
         >
           {name}
         </button>

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { AccountSummary } from '../components/AccountSummary.jsx';
 import { ExchangeBar } from '../components/ExchangeSwitch.jsx';
+import { Greeting } from '../components/Greeting.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
@@ -48,6 +49,7 @@ export function Dashboard() {
     <>
       <PageTop>
         <OrderDone order={done} />
+        <Greeting />
         <AccountSummary
           status={account.status}
           holdings={holdings}
