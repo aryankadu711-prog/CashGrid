@@ -6,10 +6,12 @@ import { LoadStatus } from '../components/LoadStatus.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
 import { PageCard, PageTop } from '../components/Page.jsx';
+import { StockAnalysis } from '../components/StockAnalysis.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useExchange } from '../hooks/useExchange.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useStockPrices } from '../hooks/useStockPrices.js';
+import { withLiveCandle } from '../lib/analysis.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
 
 // key makes React start fresh when the address changes to another stock.
@@ -91,6 +93,14 @@ function Details({ symbol }) {
               <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(stock.previousClosePaise)}</dd>
             </div>
           </dl>
+        </section>
+
+        <section aria-labelledby="analysis-heading" className="border-t border-line p-4 sm:p-6">
+          <h2 id="analysis-heading" className="mb-4 text-xl font-semibold">What the past shows</h2>
+          <LoadStatus status={daily.status} what="analysis" onRetry={daily.reload} />
+          {daily.status === 'ready' && (
+            <StockAnalysis candles={withLiveCandle(daily.data.candles, stock.pricePaise)} />
+          )}
         </section>
       </PageCard>
 
