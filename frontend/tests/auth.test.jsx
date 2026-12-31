@@ -19,7 +19,8 @@ it('opens the dashboard after signing up', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
   expect(await screen.findByRole('heading', { name: 'Account value' })).toBeTruthy();
-  expect(screen.getByText('₹1,00,000.00')).toBeTruthy();
+  expect(await screen.findByText('₹0.00')).toBeTruthy(); // the profit shows once the account has loaded
+  expect(screen.getAllByText('₹1,00,000.00')).toHaveLength(2); // account value and virtual cash
 });
 
 it('shows each form error next to its field', async () => {
