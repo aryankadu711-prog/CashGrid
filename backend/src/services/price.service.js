@@ -1,5 +1,6 @@
 import { PriceSnapshot } from '../models/priceSnapshot.model.js';
 import { Stock } from '../models/stock.model.js';
+import { indianDay, saveFinishedDays } from './dailyPrice.service.js';
 import { priceOn } from './exchange.service.js';
 
 const MINUTE = 60 * 1000;
@@ -7,7 +8,7 @@ const HISTORY_POINTS = 720;
 const TREND_POINTS = 40;
 
 const startOfMinute = (time) => new Date(Math.floor(time / MINUTE) * MINUTE);
-const indianDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }); // 2026-12-29
+
 
 // Makes up the next price: a small random step, plus a gentle pull back towards
 // yesterday's price so that it never wanders off. It stays within 10% of yesterday.
@@ -23,7 +24,7 @@ export function nextPrice(pricePaise, previousClosePaise, random = Math.random) 
 
 // Moves every price once, saves the result, and returns it.
 export async function movePrices(now = Date.now()) {
-  const tradingDay = indianDay.format(now);
+  const tradingDay = indianDay(now);
   const stocks = await Stock.find().lean(); // lean gives plain objects, which is faster
 
   const moved = stocks.map((stock) => {
@@ -37,6 +38,11 @@ export async function movePrices(now = Date.now()) {
     };
   });
   if (moved.length === 0) return moved;
+
+  // The first round of a new day also saves the candles of the day that ended.
+  if (stocks.some((stock) => stock.tradingDay && stock.tradingDay !== tradingDay)) {
+    await saveFinishedDays(now);
+  }
 
   await Stock.bulkWrite(
     moved.map(({ symbol, ...prices }) => ({
