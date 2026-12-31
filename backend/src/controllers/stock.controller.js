@@ -10,17 +10,26 @@ const publicStock = (stock) => ({
   prices: pricesOf(stock),
 });
 
+// The part of the address after ? arrives in req.query, such as ?exchange=BSE.
+function chosenExchange(req) {
+  const { exchange } = req.query;
+  if (!EXCHANGES.includes(exchange)) throw new HttpError(400, 'Choose NSE or BSE');
+  return exchange;
+}
+
 export async function getStocks(req, res) {
   const stocks = await stockService.listStocks();
   res.json({ stocks: stocks.map(publicStock) });
 }
 
-// The part of the address after ? arrives in req.query, such as ?exchange=BSE.
 export async function getHistory(req, res) {
-  const { exchange } = req.query;
-  if (!EXCHANGES.includes(exchange)) throw new HttpError(400, 'Choose NSE or BSE');
-
+  const exchange = chosenExchange(req);
   const stock = await stockService.findStock(req.params.symbol);
   const points = await priceService.getHistory(stock.symbol);
   res.json({ exchange, stock: publicStock(stock), points: pointsOn(exchange, points) });
+}
+
+export async function getTrends(req, res) {
+  const exchange = chosenExchange(req);
+  res.json({ exchange, trends: await priceService.getTrends(exchange) });
 }

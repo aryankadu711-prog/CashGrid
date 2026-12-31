@@ -9,7 +9,7 @@ export function bsePrice(nsePaise) {
   return Math.max(1, nsePaise + Math.round((nsePaise * gap) / 100_000));
 }
 
-const priceOn = { NSE: (paise) => paise, BSE: bsePrice };
+export const priceOn = { NSE: (paise) => paise, BSE: bsePrice };
 
 // Turns a list of NSE prices into prices on the chosen exchange.
 export function pointsOn(exchange, points) {

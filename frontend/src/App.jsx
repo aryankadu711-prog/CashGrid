@@ -8,6 +8,7 @@ import { Dashboard } from './pages/Dashboard.jsx';
 import { Holdings } from './pages/Holdings.jsx';
 import { Home } from './pages/Home.jsx';
 import { LogIn } from './pages/LogIn.jsx';
+import { Markets } from './pages/Markets.jsx';
 import { NotFound } from './pages/NotFound.jsx';
 import { Orders } from './pages/Orders.jsx';
 import { Pricing } from './pages/Pricing.jsx';
@@ -46,6 +47,7 @@ export function App() {
       <Route element={<MembersOnly />}>
         <Route element={<MemberLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/markets" element={<Markets />} />
           <Route
             path="/stocks/:symbol"
             element={
