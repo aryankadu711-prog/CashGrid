@@ -70,9 +70,7 @@ export function Dashboard() {
         {market.status === 'ready' && chosen && (
           <div className="grid grid-cols-1 lg:grid-cols-[22rem_1fr]">
             <div ref={panel} className="min-w-0 lg:order-last">
-              {/* key makes React start fresh with each stock and exchange, so an old chart never shows. */}
               <StockPanel
-                key={`${chosen.symbol} ${exchange}`}
                 stock={chosen}
                 isWatched={isWatched}
                 busy={market.saving.includes(chosen.symbol)}

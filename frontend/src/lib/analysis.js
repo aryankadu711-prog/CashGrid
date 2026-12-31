@@ -1,0 +1,70 @@
+import { lastMonths } from './ranges.js';
+
+const indianDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }); // such as 2026-12-31
+
+const average = (numbers) => numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
+
+// For each day, the average closing price of the last `count` days up to that day.
+// Starts at the first day that has enough days before it.
+export function movingAverage(candles, count) {
+  const result = [];
+  let sum = 0;
+  candles.forEach(({ time, close }, i) => {
+    sum += close;
+    if (i >= count) sum -= candles[i - count].close; // the day that is now too old
+    if (i >= count - 1) result.push({ time, value: sum / count });
+  });
+  return result;
+}
+
+// Adds the live price to today's candle, or starts one if today has none yet.
+export function withLiveCandle(candles, pricePaise, now = Date.now()) {
+  const today = indianDay.format(now);
+  const last = candles.at(-1);
+  if (last?.time !== today) {
+    return [...candles, { time: today, open: pricePaise, high: pricePaise, low: pricePaise, close: pricePaise }];
+  }
+  const live = {
+    ...last,
+    high: Math.max(last.high, pricePaise),
+    low: Math.min(last.low, pricePaise),
+    close: pricePaise,
+  };
+  return [...candles.slice(0, -1), live];
+}
+
+// How much the price changed over some months, such as 0.12 for 12% higher.
+export function changeOver(candles, months) {
+  const period = lastMonths(candles, months);
+  return (period.at(-1).close - period[0].open) / period[0].open;
+}
+
+// Everything the analysis on the stock page shows, worked out from past days.
+// candles must be oldest first and end with today. Gives null when there are too few days.
+export function analyse(candles) {
+  if (candles.length < 200) return null;
+
+  const price = candles.at(-1).close;
+  const year = lastMonths(candles, 12);
+  const high = Math.max(...year.map((candle) => candle.high));
+  const low = Math.min(...year.map((candle) => candle.low));
+  const average50 = movingAverage(candles, 50).at(-1).value;
+  const average200 = movingAverage(candles, 200).at(-1).value;
+
+  // The size of each day's move, whether up or down.
+  const moves = year.slice(1).map((candle, i) => Math.abs(candle.close / year[i].close - 1));
+
+  let trend = 'mixed';
+  if (price > average50 && average50 > average200) trend = 'up';
+  if (price < average50 && average50 < average200) trend = 'down';
+
+  return {
+    trend,
+    high,
+    low,
+    place: (price - low) / (high - low || 1), // 0 at the year's lowest price, 1 at its highest
+    average50,
+    average200,
+    typicalMove: average(moves),
+  };
+}

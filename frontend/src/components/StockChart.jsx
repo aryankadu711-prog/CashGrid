@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { AreaSeries, CandlestickSeries, createChart } from 'lightweight-charts';
+import { useEffect, useImperativeHandle, useRef } from 'react';
+import { AreaSeries, CandlestickSeries, createChart, LineSeries } from 'lightweight-charts';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { movingAverage, withLiveCandle } from '../lib/analysis.js';
 import { toCandles } from '../lib/candles.js';
 import { formatPaise } from '../lib/money.js';
+import { lastMonths, ranges } from '../lib/ranges.js';
 
 const clock = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
 const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
@@ -13,7 +15,7 @@ const showDayAndTime = (seconds) => `${day.format(new Date(seconds * 1000))}, ${
 const cssColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
 
 // A function, so that the colors are read again after a switch to dark or light mode.
-const getOptions = () => ({
+const getOptions = (isDaily) => ({
   autoSize: true,
   layout: {
     textColor: cssColor('muted'),
@@ -24,24 +26,28 @@ const getOptions = () => ({
   rightPriceScale: { borderVisible: false },
   localization: {
     priceFormatter: formatPaise,
-    // The library shows UTC by default. These show the time where the user is.
-    timeFormatter: showDayAndTime,
+    // The library shows UTC by default. This shows the time where the user is.
+    ...(!isDaily && { timeFormatter: showDayAndTime }),
   },
   timeScale: {
     borderVisible: false,
-    timeVisible: true,
+    minBarSpacing: 0.05, // small enough to fit five years on a phone
     // Types 0 to 2 mark a new day in UTC, which is 5:30 am in India, so show the time too.
-    tickMarkFormatter: (time, type) => (type <= 2 ? showDayAndTime : showTime)(time),
+    ...(!isDaily && {
+      timeVisible: true,
+      tickMarkFormatter: (time, type) => (type <= 2 ? showDayAndTime : showTime)(time),
+    }),
   },
   // Let the page scroll normally when the pointer is over the chart.
+  // Dragging sideways and pinching still move and zoom the chart.
   handleScroll: { mouseWheel: false, vertTouchDrag: false },
   handleScale: { mouseWheel: false },
 });
 
-// The two ways to draw the prices. seconds is how much time one step of the chart covers.
+// The two ways to draw the prices. minutes is how much time one step covers on the 1D chart.
 const kinds = {
   line: {
-    seconds: 60,
+    minutes: 1,
     series: AreaSeries,
     getStyle: () => ({
       lineColor: cssColor('link'),
@@ -52,7 +58,7 @@ const kinds = {
     toStep: ({ time, close }) => ({ time, value: close }),
   },
   candles: {
-    seconds: 15 * 60,
+    minutes: 15,
     series: CandlestickSeries,
     getStyle: () => ({
       upColor: cssColor('up'),
@@ -65,37 +71,91 @@ const kinds = {
   },
 };
 
-// points is the history from the server. pricePaise is the newest live price.
-// kind is 'line' or 'candles'.
-export function StockChart({ points, pricePaise, kind }) {
+// Shows more or fewer steps around the middle of the chart. Below 1 zooms in, above 1 out.
+function zoomBy(chart, factor) {
+  const visible = chart.timeScale().getVisibleLogicalRange();
+  if (!visible) return;
+  const middle = (visible.from + visible.to) / 2;
+  const half = Math.max(5, ((visible.to - visible.from) / 2) * factor);
+  chart.timeScale().setVisibleLogicalRange({ from: middle - half, to: middle + half });
+}
+
+// points: the prices of today, minute by minute, for the 1D range.
+// days: one candle a day, oldest first, for the longer ranges.
+// range: a name from lib/ranges.js. kind: 'line' or 'candles'.
+// pricePaise: the newest live price. showAverage: draws the 50-day average too.
+// ref: gives the parent zoomIn, zoomOut and reset, for its buttons.
+export function StockChart({ points, days, range, kind, pricePaise, showAverage, ref }) {
   const { theme } = useTheme();
   const box = useRef(null);
+  const chart = useRef(null);
   const series = useRef(null);
-  const prices = useRef([]); // the history, plus every live price since the page opened
+  const showRange = useRef(null);
+  const prices = useRef([]); // the points, plus every live price since the page opened
+
+  const { months } = ranges.find(({ name }) => name === range);
+  const isDaily = Boolean(months);
 
   useEffect(() => {
     prices.current = [...points];
   }, [points]);
 
   // The chart library draws on its own, outside React. So create it when the component
-  // appears or the kind or theme changes, and remove it when it is no longer needed.
+  // appears or its settings change, and remove it when it is no longer needed.
   useEffect(() => {
-    const { seconds, series: type, getStyle, toStep } = kinds[kind];
-    const chart = createChart(box.current, getOptions());
-    series.current = chart.addSeries(type, getStyle());
-    series.current.setData(toCandles(prices.current, seconds).map(toStep));
-    chart.timeScale().fitContent();
-    return () => chart.remove();
-  }, [points, kind, theme]);
+    const { minutes, series: type, getStyle, toStep } = kinds[kind];
+    const steps = isDaily ? days : toCandles(prices.current, minutes * 60);
+
+    chart.current = createChart(box.current, getOptions(isDaily));
+    series.current = chart.current.addSeries(type, getStyle());
+    series.current.setData(steps.map(toStep));
+
+    if (isDaily && showAverage) {
+      const line = { color: cssColor('muted'), lineWidth: 2, priceLineVisible: false, lastValueVisible: false };
+      chart.current.addSeries(LineSeries, line).setData(movingAverage(days, 50));
+    }
+
+    // All five years are loaded, so the user can drag back past the chosen range.
+    showRange.current = () => {
+      if (!isDaily) return chart.current.timeScale().fitContent();
+      const count = lastMonths(steps, months).length;
+      chart.current.timeScale().setVisibleLogicalRange({ from: steps.length - count, to: steps.length });
+    };
+    showRange.current();
+
+    // Pinching on a Mac trackpad arrives as a scroll with ctrlKey set. A normal scroll does not.
+    const element = box.current;
+    const handlePinch = (event) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault(); // otherwise the browser zooms the whole page
+      zoomBy(chart.current, event.deltaY > 0 ? 1.05 : 0.95);
+    };
+    element.addEventListener('wheel', handlePinch, { passive: false });
+
+    return () => {
+      element.removeEventListener('wheel', handlePinch);
+      chart.current.remove();
+    };
+  }, [points, days, isDaily, months, kind, theme, showAverage]);
 
   // Each live price changes the last step of the chart, or starts a new one.
   useEffect(() => {
-    const { seconds, toStep } = kinds[kind];
+    const { minutes, toStep } = kinds[kind];
     const now = Math.floor(Date.now() / 1000);
     const time = Math.max(prices.current.at(-1)?.time ?? 0, now); // time can't go backwards
     prices.current.push({ time, pricePaise });
-    series.current.update(toStep(toCandles(prices.current, seconds).at(-1)));
-  }, [points, kind, theme, pricePaise]);
+
+    const steps = isDaily
+      ? withLiveCandle(days, pricePaise)
+      : toCandles(prices.current, minutes * 60);
+    series.current.update(toStep(steps.at(-1)));
+  }, [points, days, isDaily, months, kind, theme, showAverage, pricePaise]);
+
+  useImperativeHandle(ref, () => ({
+    zoomIn: () => zoomBy(chart.current, 0.7),
+    zoomOut: () => zoomBy(chart.current, 1.4),
+    reset: () => showRange.current(),
+  }));
 
   return <div ref={box} aria-hidden="true" className="h-72 w-full sm:h-96" />;
 }

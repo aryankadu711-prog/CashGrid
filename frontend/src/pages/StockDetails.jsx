@@ -1,21 +1,18 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { ChartPanel } from '../components/ChartPanel.jsx';
 import { ExchangeBar } from '../components/ExchangeSwitch.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
 import { PageCard, PageTop } from '../components/Page.jsx';
-import { StockChart } from '../components/StockChart.jsx';
+import { StockAnalysis } from '../components/StockAnalysis.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
-import { useApi } from '../hooks/useApi.js';
 import { useExchange } from '../hooks/useExchange.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
+import { useStockPrices } from '../hooks/useStockPrices.js';
+import { withLiveCandle } from '../lib/analysis.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
-
-const chartKinds = [
-  { kind: 'line', label: 'Line' },
-  { kind: 'candles', label: 'Candles' },
-];
 
 // key makes React start fresh when the address changes to another stock.
 export function StockDetails() {
@@ -26,30 +23,28 @@ export function StockDetails() {
 function Details({ symbol }) {
   usePageTitle(symbol);
   const [exchange, setExchange] = useExchange();
-  const { status, data, reload } = useApi(
-    `/stocks/${encodeURIComponent(symbol)}/history?exchange=${exchange}`,
-  );
+  const { stock: found, minutes, daily } = useStockPrices(symbol, exchange);
   const { withLivePrice } = usePrices();
-  const [chartKind, setChartKind] = useState('line');
   const [order, setOrder] = useState(null);
   const [done, setDone] = useState(null);
 
-  if (status !== 'ready') {
+  if (!found) {
     return (
       <>
         <PageTop>
           <h1 className="text-4xl wrap-anywhere sm:text-5xl">{symbol}</h1>
         </PageTop>
         <PageCard>
-          <LoadStatus status={status} what="stock" onRetry={reload} />
+          <LoadStatus status={minutes.status} what="stock" onRetry={minutes.reload} />
         </PageCard>
       </>
     );
   }
 
-  const stock = withLivePrice({ ...data.stock, exchange });
+  const stock = withLivePrice({ ...found, exchange });
   const change = stock.pricePaise - stock.previousClosePaise;
-  const all = [...data.points.map((point) => point.pricePaise), stock.pricePaise];
+  const points = minutes.data?.points ?? [];
+  const all = [...points.map((point) => point.pricePaise), stock.pricePaise];
 
   return (
     <>
@@ -81,44 +76,16 @@ function Details({ symbol }) {
       <PageCard>
         <ExchangeBar exchange={exchange} onChange={setExchange} />
         <section aria-labelledby="chart-heading" className="p-4 sm:p-6">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="chart-heading" className="text-xl font-semibold">Price history</h2>
-            <div role="group" aria-label="Chart type" className="flex gap-2">
-              {chartKinds.map(({ kind, label }) => (
-                <button
-                  key={kind}
-                  type="button"
-                  aria-pressed={chartKind === kind}
-                  onClick={() => setChartKind(kind)}
-                  className="rounded-full border border-line px-3 py-1 text-sm font-medium outline-offset-2 outline-link hover:bg-soft aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-action-ink"
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          {/* After a switch between NSE and BSE, wait for the prices of the new exchange. */}
-          {data.exchange === exchange ? (
-            <StockChart points={data.points} pricePaise={stock.pricePaise} kind={chartKind} />
-          ) : (
-            <div className="h-72 sm:h-96">
-              <LoadStatus status="loading" what="chart" />
-            </div>
-          )}
-          {chartKind === 'candles' && (
-            <p className="mt-2 text-sm text-muted">
-              Each candle is 15 minutes. Blue means the price rose, red means it fell. The thin lines
-              show the highest and lowest price.
-            </p>
-          )}
-          {/* The same facts as text, for people who can't see the chart. */}
+          <h2 id="chart-heading" className="mb-4 text-xl font-semibold">Price history</h2>
+          <ChartPanel minutes={minutes} daily={daily} pricePaise={stock.pricePaise} />
+          {/* The last day as text, also for people who can't see the chart. */}
           <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
             <div>
-              <dt className="text-sm text-muted">Highest</dt>
+              <dt className="text-sm text-muted">Highest in 1D</dt>
               <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(Math.max(...all))}</dd>
             </div>
             <div>
-              <dt className="text-sm text-muted">Lowest</dt>
+              <dt className="text-sm text-muted">Lowest in 1D</dt>
               <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(Math.min(...all))}</dd>
             </div>
             <div>
@@ -126,6 +93,14 @@ function Details({ symbol }) {
               <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(stock.previousClosePaise)}</dd>
             </div>
           </dl>
+        </section>
+
+        <section aria-labelledby="analysis-heading" className="border-t border-line p-4 sm:p-6">
+          <h2 id="analysis-heading" className="mb-4 text-xl font-semibold">What the past shows</h2>
+          <LoadStatus status={daily.status} what="analysis" onRetry={daily.reload} />
+          {daily.status === 'ready' && (
+            <StockAnalysis candles={withLiveCandle(daily.data.candles, stock.pricePaise)} />
+          )}
         </section>
       </PageCard>
 

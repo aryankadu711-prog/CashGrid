@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { app } from './src/app.js';
 import { env } from './src/config/env.js';
 import { connectDB } from './src/db/db.js';
+import { fillDailyPrices } from './src/services/dailyPrice.service.js';
 import { fillPriceHistory } from './src/services/price.service.js';
 import { startPriceFeed } from './src/services/priceFeed.service.js';
 import { addMissingStocks } from './src/services/stock.service.js';
@@ -10,6 +11,7 @@ import { addMissingStocks } from './src/services/stock.service.js';
 await connectDB();
 await addMissingStocks();
 await fillPriceHistory();
+await fillDailyPrices();
 
 const server = app.listen(env.port, (error) => {
   if (error) throw error;

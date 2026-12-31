@@ -56,6 +56,6 @@ it('shows a stock with its chart, highest and lowest price', async () => {
   expect(screen.getByText('Chart with 2 points as candles')).toBeTruthy();
   sendPrices(moved);
   expect(screen.getByText('+₹50.00 (+10.00%) since yesterday')).toBeTruthy();
-  expect(within(screen.getByText('Highest').parentElement).getByText('₹550.00')).toBeTruthy();
-  expect(within(screen.getByText('Lowest').parentElement).getByText('₹480.00')).toBeTruthy();
+  expect(within(screen.getByText('Highest in 1D').parentElement).getByText('₹550.00')).toBeTruthy();
+  expect(within(screen.getByText('Lowest in 1D').parentElement).getByText('₹480.00')).toBeTruthy();
 });
