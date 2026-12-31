@@ -27,6 +27,7 @@ export async function getHoldings(req, res) {
     holdings: holdings.map(({ stock, quantity, investedPaise }) => ({
       symbol: stock.symbol,
       name: stock.name,
+      sector: stock.sector,
       prices: pricesOf(stock),
       quantity,
       investedPaise,

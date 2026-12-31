@@ -14,7 +14,8 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 
 - **Accounts:** sign up and log in, with ₹1,00,000 of virtual cash to start.
 - **NSE and BSE:** a section for each exchange, with its own simulated prices. Shares bought on one can be sold on the other.
-- **Trading:** buy and sell, with holdings, profit or loss, and order history.
+- **Trading:** buy and sell, with profit or loss and order history.
+- **Portfolio:** your best and worst stocks, and how your money is split between sectors.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
 - **Stocks:** search, a personal watchlist, and a line or candle price chart for each stock.
 

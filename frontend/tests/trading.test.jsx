@@ -59,7 +59,7 @@ it('keeps the window open when the server refuses the order', async () => {
 });
 
 it('shows holdings with their profit, and sells', async () => {
-  openApp('/holdings', {
+  openApp('/portfolio', {
     ...base,
     'POST /api/orders': [201, { order: { ...order, side: 'SELL' }, cashPaise: 10_150_000 }],
   });

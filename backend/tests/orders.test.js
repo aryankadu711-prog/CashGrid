@@ -13,7 +13,7 @@ useDatabase();
 
 beforeEach(() =>
   Stock.create([
-    { symbol: 'TCS', name: 'Tata Consultancy Services', pricePaise: 300_000, previousClosePaise: 1 },
+    { symbol: 'TCS', name: 'Tata Consultancy Services', sector: 'IT', pricePaise: 300_000, previousClosePaise: 1 },
     { symbol: 'ITC', name: 'ITC', pricePaise: 40_000, previousClosePaise: 1 },
   ]),
 );
@@ -45,6 +45,7 @@ describe('buying', () => {
       {
         symbol: 'TCS',
         name: 'Tata Consultancy Services',
+        sector: 'IT',
         prices: pricesOf({ pricePaise: 300_000, previousClosePaise: 1 }),
         quantity: 3,
         investedPaise: 900_000,

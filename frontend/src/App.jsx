@@ -1,16 +1,16 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation, useNavigationType } from 'react-router';
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { MemberLayout } from './components/MemberLayout.jsx';
 import { PublicLayout } from './components/PublicLayout.jsx';
 import { MembersOnly, VisitorsOnly } from './components/RouteGuards.jsx';
 import { About } from './pages/About.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
-import { Holdings } from './pages/Holdings.jsx';
 import { Home } from './pages/Home.jsx';
 import { LogIn } from './pages/LogIn.jsx';
 import { Markets } from './pages/Markets.jsx';
 import { NotFound } from './pages/NotFound.jsx';
 import { Orders } from './pages/Orders.jsx';
+import { Portfolio } from './pages/Portfolio.jsx';
 import { Pricing } from './pages/Pricing.jsx';
 import { SignUp } from './pages/SignUp.jsx';
 import { Support } from './pages/Support.jsx';
@@ -56,7 +56,8 @@ export function App() {
               </Suspense>
             }
           />
-          <Route path="/holdings" element={<Holdings />} />
+          <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/holdings" element={<Navigate to="/portfolio" replace />} />
           <Route path="/orders" element={<Orders />} />
         </Route>
       </Route>
