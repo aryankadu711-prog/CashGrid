@@ -25,7 +25,7 @@ export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, foot
 
   return (
     <div className="mx-auto max-w-sm px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-5xl">{title}</h1>
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
         {error && Object.keys(fieldErrors).length === 0 && (
