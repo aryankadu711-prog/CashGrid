@@ -23,7 +23,7 @@ export function Home() {
   return (
     <>
       {/* The picture is pulled up so that it overlaps the blue area. */}
-      <section className="bg-brand text-white">
+      <section className="bg-brand text-ink">
         <div className="mx-auto max-w-6xl px-4 pt-10 pb-52 sm:px-8 sm:pt-16 sm:pb-72">
           <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Learn to trade without risking real money

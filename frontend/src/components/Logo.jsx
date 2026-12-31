@@ -1,19 +1,22 @@
 import { Link } from 'react-router';
 
-// White, because it always sits on the blue area.
+// The four squares. fill="currentColor" means they take the color of the text around them.
+export function LogoMark({ className }) {
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true" fill="currentColor" className={className}>
+      <rect width="8" height="8" rx="2.5" />
+      <rect x="10" y="10" width="8" height="8" rx="2.5" />
+      <rect y="10" width="8" height="8" rx="2.5" opacity=".45" />
+      <rect x="10" width="8" height="8" rx="2.5" opacity=".45" />
+    </svg>
+  );
+}
+
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 outline-offset-4 outline-white">
-      <svg viewBox="0 0 32 32" aria-hidden="true" className="size-8">
-        <rect width="32" height="32" rx="8" fill="#fff" />
-        <g className="fill-brand">
-          <rect x="7" y="7" width="8" height="8" rx="1.5" />
-          <rect x="17" y="17" width="8" height="8" rx="1.5" />
-          <rect x="7" y="17" width="8" height="8" rx="1.5" opacity=".5" />
-          <rect x="17" y="7" width="8" height="8" rx="1.5" opacity=".5" />
-        </g>
-      </svg>
-      <span className="text-lg font-semibold">CashGrid</span>
+    <Link to="/" className="flex items-center gap-2.5 outline-offset-4 outline-link">
+      <LogoMark className="size-5" />
+      <span className="font-serif text-2xl leading-none">CashGrid</span>
     </Link>
   );
 }

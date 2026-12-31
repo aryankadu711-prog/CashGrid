@@ -115,7 +115,7 @@ export function OrderDialog({ order: { stock: chosenStock, side, owned }, onClos
             type="submit"
             disabled={busy}
             className={`rounded-lg px-5 py-2.5 font-semibold disabled:opacity-60 ${
-              side === 'BUY' ? 'bg-action text-action-ink hover:brightness-95' : 'bg-down text-card hover:opacity-90'
+              side === 'BUY' ? 'bg-action text-action-ink hover:opacity-90' : 'bg-down text-card hover:opacity-90'
             }`}
           >
             {busy ? 'Placing order…' : verb}

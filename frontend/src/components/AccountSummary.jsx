@@ -21,7 +21,7 @@ export function AccountSummary({ status, holdings, cashPaise, onRetry }) {
         {status === 'error' && (
           <div role="alert" className="mt-1">
             We could not load your account value.{' '}
-            <button type="button" onClick={onRetry} className="font-medium underline outline-white">
+            <button type="button" onClick={onRetry} className="font-medium underline outline-link">
               Try again
             </button>
           </div>

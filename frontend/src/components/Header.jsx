@@ -1,11 +1,11 @@
 import { Logo } from './Logo.jsx';
 import { ThemeSwitch } from './ThemeSwitch.jsx';
 
-// The blue bar at the top of every page. children are the links, which differ per layout.
+// The bar at the top of the public pages. children are the links.
 export function Header({ children }) {
   return (
-    <header className="bg-brand text-white">
-      <div className="mx-auto flex max-w-6xl items-center gap-x-5 px-4 py-4 sm:gap-x-7 sm:px-8">
+    <header>
+      <div className="mx-auto flex max-w-6xl items-center gap-x-5 px-4 py-5 sm:gap-x-7 sm:px-8">
         <Logo />
         {children}
         <ThemeSwitch />

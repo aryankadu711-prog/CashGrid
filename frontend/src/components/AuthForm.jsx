@@ -61,7 +61,7 @@ export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, foot
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-lg bg-action px-4 py-2.5 font-semibold text-action-ink hover:brightness-95 disabled:opacity-60"
+          className="w-full rounded-lg bg-action px-4 py-2.5 font-semibold text-action-ink hover:opacity-90 disabled:opacity-60"
         >
           {busy ? busyLabel : submitLabel}
         </button>

@@ -55,7 +55,7 @@ function Details({ symbol }) {
     <>
       <PageTop>
         <OrderDone order={done} />
-        <Link to={`/dashboard?exchange=${exchange}`} className="font-medium underline outline-white">
+        <Link to={`/dashboard?exchange=${exchange}`} className="font-medium underline outline-link">
           All stocks
         </Link>
 
@@ -71,7 +71,7 @@ function Details({ symbol }) {
           <button
             type="button"
             onClick={() => setOrder({ stock, side: 'BUY' })}
-            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink hover:brightness-95"
+            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink hover:opacity-90"
           >
             Buy
           </button>

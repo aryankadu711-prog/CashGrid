@@ -40,15 +40,15 @@ export function Holdings() {
         {status === 'ready' && holdings.length > 0 && (
           <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
             <div>
-              <dt className="text-sm text-white/85">Current value</dt>
+              <dt className="text-sm text-muted">Current value</dt>
               <dd className="mt-0.5 text-xl font-semibold">{formatPaise(value)}</dd>
             </div>
             <div>
-              <dt className="text-sm text-white/85">Invested</dt>
+              <dt className="text-sm text-muted">Invested</dt>
               <dd className="mt-0.5 text-xl font-semibold">{formatPaise(invested)}</dd>
             </div>
             <div>
-              <dt className="text-sm text-white/85">Profit or loss</dt>
+              <dt className="text-sm text-muted">Profit or loss</dt>
               <dd className="mt-0.5 text-xl font-semibold">
                 {formatChange(value - invested)} ({formatPercent(invested ? (value - invested) / invested : 0)})
               </dd>
@@ -95,7 +95,7 @@ export function Holdings() {
                     type="button"
                     onClick={() => setOrder({ stock: holding, side: 'BUY' })}
                     aria-label={`Buy ${holding.symbol}`}
-                    className="rounded-lg bg-action px-3.5 py-1.5 text-sm font-semibold text-action-ink hover:brightness-95"
+                    className="rounded-lg bg-action px-3.5 py-1.5 text-sm font-semibold text-action-ink hover:opacity-90"
                   >
                     Buy
                   </button>

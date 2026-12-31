@@ -7,24 +7,24 @@ const pages = [
   { to: '/orders', label: 'Orders', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
 ];
 
-// On phones this is a bar at the bottom of the screen. On wider screens (sm:) it is part of
-// the blue header.
+// On phones and tablets this is a bar at the bottom of the screen.
+// On computers (lg:) it is a list in the sidebar.
 export function MainNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-card pb-[env(safe-area-inset-bottom)] sm:static sm:mr-auto sm:ml-3 sm:gap-7 sm:border-0 sm:bg-transparent sm:pb-0"
+      className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:static lg:mt-8 lg:flex-col lg:gap-1 lg:border-0 lg:bg-transparent lg:pb-0"
     >
       {pages.map(({ to, label, icon }) => (
         <NavLink
           key={to}
           to={to}
-          className="flex flex-1 flex-col items-center gap-1 py-2 text-xs font-medium text-muted aria-[current=page]:text-link sm:flex-none sm:border-b-3 sm:border-transparent sm:py-1 sm:text-base sm:text-white/85 sm:outline-white sm:hover:text-white sm:aria-[current=page]:border-action sm:aria-[current=page]:text-white"
+          className="group flex flex-1 flex-col items-center gap-1 py-2 text-xs font-medium text-muted -outline-offset-2 outline-link hover:text-ink aria-[current=page]:text-ink lg:flex-none lg:flex-row lg:gap-3 lg:rounded-lg lg:px-3 lg:py-2.5 lg:text-base lg:hover:bg-soft lg:aria-[current=page]:bg-picked"
         >
           <svg
             viewBox="0 0 24 24"
             aria-hidden="true"
-            className="size-5 sm:hidden"
+            className="size-5 group-aria-[current=page]:text-link"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.75"

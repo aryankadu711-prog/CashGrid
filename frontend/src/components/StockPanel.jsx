@@ -54,7 +54,7 @@ export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
             type="button"
             onClick={onBuy}
             aria-label={`Buy ${stock.symbol}`}
-            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink outline-offset-2 outline-link hover:brightness-95"
+            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90"
           >
             Buy
           </button>
