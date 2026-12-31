@@ -43,7 +43,7 @@ it('switches a stock page, and remembers BSE from the address', async () => {
 });
 
 it('sells on the exchange chosen in the order window', async () => {
-  openApp('/holdings', {
+  openApp('/portfolio', {
     ...base,
     'POST /api/orders': [
       201,

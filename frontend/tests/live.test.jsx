@@ -28,11 +28,11 @@ it('moves prices on the dashboard and in an open order window', async () => {
   expect(within(screen.getByRole('dialog')).getByText('₹550.00')).toBeTruthy();
 });
 
-it('moves the profit on the holdings page', async () => {
-  openApp('/holdings', base);
+it('moves the profit on the portfolio page', async () => {
+  openApp('/portfolio', base);
   await screen.findByText('2 at ₹500.00 average');
   sendPrices(moved);
-  expect(screen.getAllByText('+₹100.00 (+10.00%)')).toHaveLength(2);
+  expect(screen.getAllByText('+₹100.00 (+10.00%)')).toHaveLength(3); // the stock, the total and the change since yesterday
 });
 
 it('says when prices are not live', async () => {
