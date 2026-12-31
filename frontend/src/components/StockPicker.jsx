@@ -40,7 +40,7 @@ export function StockPicker({ stocks, watchedStocks, chosen, onChoose }) {
         className="w-full rounded-lg bg-soft px-3 py-2.5 placeholder:text-muted focus:outline-2 focus:outline-link"
       />
 
-      <div role="group" aria-label="Show" className="mt-3 mb-2 flex justify-between px-1 sm:justify-start sm:gap-5 sm:px-3">
+      <div role="group" aria-label="Show" className="mt-3 mb-3 flex gap-1.5">
         {tabs.map((name) => (
           <button
             key={name}
@@ -50,7 +50,7 @@ export function StockPicker({ stocks, watchedStocks, chosen, onChoose }) {
               setTab(name);
               setSearch('');
             }}
-            className="border-b-2 border-transparent py-1.5 text-muted outline-link hover:text-ink aria-pressed:border-link aria-pressed:font-semibold aria-pressed:text-ink"
+            className="rounded-full border border-line px-3 py-1 text-sm font-medium outline-offset-2 outline-link hover:bg-soft aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-action-ink"
           >
             {name}
           </button>
@@ -81,7 +81,7 @@ export function StockPicker({ stocks, watchedStocks, chosen, onChoose }) {
                 <span className="block truncate text-sm text-muted">{stock.name}</span>
               </span>
               <span className="text-right tabular-nums">
-                <span className="block">{formatPaise(stock.pricePaise)}</span>
+                <span className="block font-medium">{formatPaise(stock.pricePaise)}</span>
                 <span className="block text-sm">
                   <Change stock={stock} />
                 </span>

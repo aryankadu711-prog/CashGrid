@@ -19,9 +19,9 @@ export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
     <section aria-label="Chosen stock" className="min-w-0 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-semibold tracking-tight">{stock.name}</h2>
-          <p className="mt-1 flex flex-wrap gap-x-3 tabular-nums">
-            <span className="font-semibold">{formatPaise(stock.pricePaise)}</span>
+          <h2 className="text-lg font-medium">{stock.name}</h2>
+          <p className="font-serif leading-none mt-2 text-5xl sm:text-6xl">{formatPaise(stock.pricePaise)}</p>
+          <p className="mt-2 flex flex-wrap gap-x-3 tabular-nums">
             <Change stock={stock} />
             <Link to={`/stocks/${encodeURIComponent(symbol)}?exchange=${exchange}`} className="text-link underline">
               More details
@@ -54,7 +54,7 @@ export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
             type="button"
             onClick={onBuy}
             aria-label={`Buy ${stock.symbol}`}
-            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink outline-offset-2 outline-link hover:brightness-95"
+            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90"
           >
             Buy
           </button>

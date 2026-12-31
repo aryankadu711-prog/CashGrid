@@ -15,7 +15,7 @@ export function Orders() {
   return (
     <>
       <PageTop>
-        <h1 className="text-4xl font-semibold tracking-tight">Orders</h1>
+        <h1 className="text-5xl sm:text-6xl">Orders</h1>
       </PageTop>
 
       <PageCard>

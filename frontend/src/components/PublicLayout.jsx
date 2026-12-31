@@ -25,12 +25,12 @@ export function PublicLayout() {
             <NavLink
               key={to}
               to={to}
-              className="hidden font-medium text-white/85 outline-offset-4 outline-white hover:text-white aria-[current=page]:text-white aria-[current=page]:underline aria-[current=page]:underline-offset-8 sm:block"
+              className="hidden font-medium text-muted outline-offset-4 outline-link hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:underline-offset-8 sm:block"
             >
               {label}
             </NavLink>
           ))}
-          <Link to={user ? '/dashboard' : '/login'} className="font-semibold outline-offset-4 outline-white hover:underline">
+          <Link to={user ? '/dashboard' : '/login'} className="font-semibold outline-offset-4 outline-link hover:underline">
             {user ? 'Dashboard' : 'Log in'}
           </Link>
         </nav>

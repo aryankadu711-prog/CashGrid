@@ -36,20 +36,20 @@ export function Holdings() {
     <>
       <PageTop>
         <OrderDone order={done} />
-        <h1 className="text-4xl font-semibold tracking-tight">Holdings</h1>
+        <h1 className="text-5xl sm:text-6xl">Holdings</h1>
         {status === 'ready' && holdings.length > 0 && (
           <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
             <div>
-              <dt className="text-sm text-white/85">Current value</dt>
-              <dd className="mt-0.5 text-xl font-semibold">{formatPaise(value)}</dd>
+              <dt className="text-sm text-muted">Current value</dt>
+              <dd className="font-serif leading-none mt-1 text-3xl">{formatPaise(value)}</dd>
             </div>
             <div>
-              <dt className="text-sm text-white/85">Invested</dt>
-              <dd className="mt-0.5 text-xl font-semibold">{formatPaise(invested)}</dd>
+              <dt className="text-sm text-muted">Invested</dt>
+              <dd className="font-serif leading-none mt-1 text-3xl">{formatPaise(invested)}</dd>
             </div>
             <div>
-              <dt className="text-sm text-white/85">Profit or loss</dt>
-              <dd className="mt-0.5 text-xl font-semibold">
+              <dt className="text-sm text-muted">Profit or loss</dt>
+              <dd className="font-serif leading-none mt-1 text-3xl">
                 {formatChange(value - invested)} ({formatPercent(invested ? (value - invested) / invested : 0)})
               </dd>
             </div>
@@ -95,7 +95,7 @@ export function Holdings() {
                     type="button"
                     onClick={() => setOrder({ stock: holding, side: 'BUY' })}
                     aria-label={`Buy ${holding.symbol}`}
-                    className="rounded-lg bg-action px-3.5 py-1.5 text-sm font-semibold text-action-ink hover:brightness-95"
+                    className="rounded-lg bg-action px-3.5 py-1.5 text-sm font-semibold text-action-ink hover:opacity-90"
                   >
                     Buy
                   </button>

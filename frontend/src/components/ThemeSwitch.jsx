@@ -15,7 +15,7 @@ export function ThemeSwitch() {
       aria-label="Dark mode"
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={toggleTheme}
-      className="flex gap-0.5 rounded-full bg-white/20 p-0.5 outline-offset-2 outline-white"
+      className="flex gap-0.5 rounded-full border border-line bg-soft p-0.5 outline-offset-2 outline-link"
     >
       <Side icon={sun} on={!isDark} />
       <Side icon={moon} on={isDark} />
@@ -25,7 +25,7 @@ export function ThemeSwitch() {
 
 function Side({ icon, on }) {
   return (
-    <span className={`grid h-7 w-8 place-items-center rounded-full ${on ? 'bg-white text-brand' : 'text-white'}`}>
+    <span className={`grid h-7 w-8 place-items-center rounded-full ${on ? 'bg-action text-action-ink' : 'text-muted'}`}>
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"

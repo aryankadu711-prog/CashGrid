@@ -25,7 +25,7 @@ export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, foot
 
   return (
     <div className="mx-auto max-w-sm px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-5xl">{title}</h1>
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
         {error && Object.keys(fieldErrors).length === 0 && (
@@ -61,7 +61,7 @@ export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, foot
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-lg bg-action px-4 py-2.5 font-semibold text-action-ink hover:brightness-95 disabled:opacity-60"
+          className="w-full rounded-lg bg-action px-4 py-2.5 font-semibold text-action-ink hover:opacity-90 disabled:opacity-60"
         >
           {busy ? busyLabel : submitLabel}
         </button>

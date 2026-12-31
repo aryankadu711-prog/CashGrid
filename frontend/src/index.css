@@ -1,46 +1,92 @@
 @import 'tailwindcss';
+@import '@fontsource/instrument-serif'; /* the tall letters in headings and prices */
+@import '@fontsource-variable/geist'; /* all other text */
 
-/* CashGrid's colors. Each one becomes Tailwind classes, such as bg-card and text-muted.
+/* Instrument Serif has no ₹ sign, so borrow the one from Geist and make it a little smaller. */
+@font-face {
+  font-family: 'Rupee Sign';
+  src: url('@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+20B9; /* the code of ₹, so this font is used for nothing else */
+  size-adjust: 72%;
+}
+
+/* CashGrid's design. Each color becomes Tailwind classes, such as bg-card and text-muted.
    Components use these names only, so changing a value here changes it everywhere. */
 @theme static {
-  --color-page: #ffffff; /* behind everything */
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Rupee Sign', 'Geist Variable', serif;
+
+  /* Rounder corners than Tailwind's own. */
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+
+  /* Light mode */
+  --color-page: #f5f4fa; /* behind everything */
   --color-card: #ffffff;
-  --color-soft: #f1f3fb; /* search box, and rows under the pointer */
-  --color-picked: #e6ebff; /* the chosen stock */
-  --color-line: #e4e6ef; /* thin lines between things */
-  --color-field: #858ca5; /* the edge of a form field */
-  --color-ink: #10142b; /* normal text */
-  --color-muted: #5a6078; /* quiet text */
-  --color-brand: #2140e8; /* the big blue area */
-  --color-link: #2140e8; /* links and the chart line */
-  --color-action: #ffc93c; /* the main button, always with text-action-ink */
-  --color-action-ink: #1b1600;
-  --color-up: #067a4b;
-  --color-up-soft: #e3f6ec;
-  --color-down: #c81e3a;
-  --color-down-soft: #fdeaed;
+  --color-soft: #f0eff6; /* search box, and rows under the pointer */
+  --color-picked: #e7e6f3; /* the chosen stock or page */
+  --color-line: #e0dfea; /* thin lines between things */
+  --color-field: #85849a; /* the edge of a form field */
+  --color-ink: #14141b; /* normal text */
+  --color-muted: #5d5c6e; /* quiet text */
+  --color-link: #3d54c4; /* links and the chart line */
+  --color-action: #14141b; /* the main button, always with text-action-ink */
+  --color-action-ink: #ffffff;
+  --color-up: #3d54c4; /* a price that rose */
+  --color-up-soft: #e6eafc;
+  --color-down: #c22f3d; /* a price that fell */
+  --color-down-soft: #fdeaec;
+  --color-glow-purple: #dccff2; /* the soft light at the top of the page */
+  --color-glow-blue: #cfdcf5;
+  --color-glow: #b9b4f0; /* around the logo on the home page */
 }
 
 /* Dark mode: the same names with other values. ThemeContext.jsx sets data-theme. */
 [data-theme='dark'] {
   color-scheme: dark; /* makes the browser's own parts dark too, such as scroll bars */
-  --color-page: #0d0f18;
-  --color-card: #171a27;
-  --color-soft: #212536;
-  --color-picked: #27305c;
-  --color-line: #2b3044;
-  --color-field: #737a98;
-  --color-ink: #f1f3fc;
-  --color-muted: #a5abc4;
-  --color-brand: #1b2fa6;
-  --color-link: #9aabff;
-  --color-up: #43d694;
-  --color-up-soft: #12382a;
-  --color-down: #ff8a9a;
-  --color-down-soft: #45202a;
+  --color-page: #0c0c10;
+  --color-card: #151519;
+  --color-soft: #1e1e24;
+  --color-picked: #27272f;
+  --color-line: #2a2a32;
+  --color-field: #747482;
+  --color-ink: #f6f6f8;
+  --color-muted: #a3a3af;
+  --color-link: #a9bffa;
+  --color-action: #ffffff;
+  --color-action-ink: #0c0c10;
+  --color-up: #a9bffa;
+  --color-up-soft: #1f2740;
+  --color-down: #ff7272;
+  --color-down-soft: #3a1c20;
+  --color-glow-purple: #35243f;
+  --color-glow-blue: #202c3f;
+  --color-glow: #4a4a9c;
 }
 
-body {
-  background: var(--color-page);
-  color: var(--color-ink);
+/* Rules in the base layer are starting points. A Tailwind class on an element beats them. */
+@layer base {
+  body {
+    color: var(--color-ink);
+    background:
+      radial-gradient(60rem 32rem at 15% -8rem, var(--color-glow-purple), transparent),
+      radial-gradient(60rem 32rem at 90% -8rem, var(--color-glow-blue), transparent),
+      var(--color-page);
+    background-repeat: no-repeat;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Instrument Serif has one thickness. This stops the browser from faking a bold one. */
+h1,
+.font-serif {
+  font-synthesis: none;
 }

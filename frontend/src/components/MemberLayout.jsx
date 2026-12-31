@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { PricesProvider } from '../context/PricesContext.jsx';
-import { Header } from './Header.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
+import { Logo } from './Logo.jsx';
 import { MainNav } from './MainNav.jsx';
 import { SkipLink } from './SkipLink.jsx';
+import { ThemeSwitch } from './ThemeSwitch.jsx';
 
 // The frame around every logged-in page. <Outlet /> is where the page appears.
 export function MemberLayout() {
@@ -23,23 +24,33 @@ export function MemberLayout() {
 
   return (
     <PricesProvider>
-      {/* The padding on phones leaves room for the menu at the bottom. */}
-      <div className="min-h-screen pb-20 sm:pb-6">
+      {/* On phones, pb-20 leaves room for the menu at the bottom.
+          On computers, lg:pl-60 leaves room for the sidebar, which is lg:w-60 wide. */}
+      <div className="min-h-screen pb-20 lg:pb-6 lg:pl-60">
         <SkipLink />
-        <Header>
+
+        {/* One header with two shapes: a bar at the top on phones, a sidebar on computers. */}
+        <header className="flex items-center gap-5 px-4 pt-5 sm:px-8 lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:flex-col lg:items-stretch lg:gap-0 lg:border-r lg:border-line lg:px-4 lg:py-7">
+          <div className="lg:px-3">
+            <Logo />
+          </div>
           <MainNav />
-          <button
-            type="button"
-            onClick={handleLogOut}
-            className="ml-auto font-medium whitespace-nowrap text-white/85 outline-offset-4 outline-white hover:text-white sm:ml-0"
-          >
-            Log out
-          </button>
-        </Header>
+          {/* An auto margin takes up the free space, so it pushes these two to the end. */}
+          <div className="ml-auto flex items-center gap-5 lg:mt-auto lg:ml-0 lg:justify-between lg:px-3">
+            <button
+              type="button"
+              onClick={handleLogOut}
+              className="font-medium whitespace-nowrap text-muted outline-offset-4 outline-link hover:text-ink"
+            >
+              Log out
+            </button>
+            <ThemeSwitch />
+          </div>
+        </header>
 
         <main id="content">
           {error && (
-            <p role="alert" className="bg-down-soft px-4 py-3 text-center text-down">
+            <p role="alert" className="mt-4 bg-down-soft px-4 py-3 text-center text-down">
               {error}
             </p>
           )}
