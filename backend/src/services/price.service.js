@@ -1,8 +1,10 @@
 import { PriceSnapshot } from '../models/priceSnapshot.model.js';
 import { Stock } from '../models/stock.model.js';
+import { priceOn } from './exchange.service.js';
 
 const MINUTE = 60 * 1000;
 const HISTORY_POINTS = 720;
+const TREND_POINTS = 40;
 
 const startOfMinute = (time) => new Date(Math.floor(time / MINUTE) * MINUTE);
 const indianDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }); // 2026-12-29
@@ -89,4 +91,20 @@ export async function getHistory(symbol) {
   return snapshots
     .reverse()
     .map(({ time, prices }) => ({ time: time.getTime() / 1000, pricePaise: prices[symbol] }));
+}
+
+
+// The latest prices of every stock at once, oldest first, for the small charts on the
+// Markets page. Gives { TCS: [312400, 312650, …], INFY: […] }.
+export async function getTrends(exchange) {
+  const snapshots = await PriceSnapshot.find().sort({ time: -1 }).limit(TREND_POINTS).lean();
+
+  const trends = {};
+  for (const { prices } of snapshots.reverse()) {
+    for (const [symbol, paise] of Object.entries(prices)) {
+      trends[symbol] ??= []; // start an empty list the first time a stock appears
+      trends[symbol].push(priceOn[exchange](paise));
+    }
+  }
+  return trends;
 }

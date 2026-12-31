@@ -4,11 +4,16 @@ import { Stock } from '../models/stock.model.js';
 
 // Adds any starter stock that is missing. Runs each time the server starts.
 // $setOnInsert only applies to new stocks, so existing prices are left alone.
+// $set applies every time, so stocks saved before sectors existed get one too.
 export async function addMissingStocks() {
   await Stock.init(); // make sure the unique symbol rule is in place first
   await Stock.bulkWrite(
-    starterStocks.map(({ symbol, ...rest }) => ({
-      updateOne: { filter: { symbol }, update: { $setOnInsert: rest }, upsert: true },
+    starterStocks.map(({ symbol, sector, ...rest }) => ({
+            updateOne: {
+        filter: { symbol },
+        update: { $set: { sector }, $setOnInsert: rest },
+        upsert: true,
+      },
     })),
   );
 }
