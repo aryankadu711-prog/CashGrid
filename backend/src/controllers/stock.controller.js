@@ -6,6 +6,7 @@ import * as stockService from '../services/stock.service.js';
 const publicStock = (stock) => ({
   symbol: stock.symbol,
   name: stock.name,
+  sector: stock.sector,
   prices: pricesOf(stock),
 });
 
