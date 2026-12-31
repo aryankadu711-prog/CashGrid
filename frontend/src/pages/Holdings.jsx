@@ -36,20 +36,20 @@ export function Holdings() {
     <>
       <PageTop>
         <OrderDone order={done} />
-        <h1 className="text-4xl font-semibold tracking-tight">Holdings</h1>
+        <h1 className="text-5xl sm:text-6xl">Holdings</h1>
         {status === 'ready' && holdings.length > 0 && (
           <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
             <div>
               <dt className="text-sm text-muted">Current value</dt>
-              <dd className="mt-0.5 text-xl font-semibold">{formatPaise(value)}</dd>
+              <dd className="font-serif leading-none mt-1 text-3xl">{formatPaise(value)}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Invested</dt>
-              <dd className="mt-0.5 text-xl font-semibold">{formatPaise(invested)}</dd>
+              <dd className="font-serif leading-none mt-1 text-3xl">{formatPaise(invested)}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Profit or loss</dt>
-              <dd className="mt-0.5 text-xl font-semibold">
+              <dd className="font-serif leading-none mt-1 text-3xl">
                 {formatChange(value - invested)} ({formatPercent(invested ? (value - invested) / invested : 0)})
               </dd>
             </div>

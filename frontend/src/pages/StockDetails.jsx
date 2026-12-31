@@ -38,7 +38,7 @@ function Details({ symbol }) {
     return (
       <>
         <PageTop>
-          <h1 className="text-4xl font-semibold tracking-tight wrap-anywhere">{symbol}</h1>
+          <h1 className="text-4xl wrap-anywhere sm:text-5xl">{symbol}</h1>
         </PageTop>
         <PageCard>
           <LoadStatus status={status} what="stock" onRetry={reload} />
@@ -55,23 +55,23 @@ function Details({ symbol }) {
     <>
       <PageTop>
         <OrderDone order={done} />
-        <Link to={`/dashboard?exchange=${exchange}`} className="font-medium underline outline-link">
+        <Link to={`/dashboard?exchange=${exchange}`} className="font-medium text-link underline outline-link">
           All stocks
         </Link>
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight">{stock.name}</h1>
-            <p className="mt-1">{stock.symbol}</p>
-            <p className="mt-4 text-3xl font-semibold tabular-nums">{formatPaise(stock.pricePaise)}</p>
-            <p className="mt-1 tabular-nums">
+            <h1 className="text-4xl sm:text-5xl">{stock.name}</h1>
+            <p className="mt-1 text-muted">{stock.symbol}</p>
+            <p className="font-serif leading-none mt-6 text-6xl sm:text-7xl">{formatPaise(stock.pricePaise)}</p>
+            <p className={`mt-3 tabular-nums ${change > 0 ? 'text-up' : change < 0 ? 'text-down' : 'text-muted'}`}>
               {formatChange(change)} ({formatPercent(change / stock.previousClosePaise)}) since yesterday
             </p>
           </div>
           <button
             type="button"
             onClick={() => setOrder({ stock, side: 'BUY' })}
-            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink hover:opacity-90"
+            className="rounded-lg bg-action px-8 py-3 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90"
           >
             Buy
           </button>
@@ -83,16 +83,14 @@ function Details({ symbol }) {
         <section aria-labelledby="chart-heading" className="p-4 sm:p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 id="chart-heading" className="text-xl font-semibold">Price history</h2>
-            <div role="group" aria-label="Chart type" className="flex rounded-lg border border-line p-0.5">
+            <div role="group" aria-label="Chart type" className="flex gap-2">
               {chartKinds.map(({ kind, label }) => (
                 <button
                   key={kind}
                   type="button"
                   aria-pressed={chartKind === kind}
                   onClick={() => setChartKind(kind)}
-                  className={`rounded-md px-3 py-1 text-sm font-medium ${
-                    chartKind === kind ? 'bg-picked text-ink' : 'text-muted hover:bg-soft'
-                  }`}
+                  className="rounded-full border border-line px-3 py-1 text-sm font-medium outline-offset-2 outline-link hover:bg-soft aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-action-ink"
                 >
                   {label}
                 </button>
@@ -109,7 +107,7 @@ function Details({ symbol }) {
           )}
           {chartKind === 'candles' && (
             <p className="mt-2 text-sm text-muted">
-              Each candle is 15 minutes. Green means the price rose, red means it fell. The thin lines
+              Each candle is 15 minutes. Blue means the price rose, red means it fell. The thin lines
               show the highest and lowest price.
             </p>
           )}
@@ -117,15 +115,15 @@ function Details({ symbol }) {
           <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
             <div>
               <dt className="text-sm text-muted">Highest</dt>
-              <dd className="font-semibold">{formatPaise(Math.max(...all))}</dd>
+              <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(Math.max(...all))}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Lowest</dt>
-              <dd className="font-semibold">{formatPaise(Math.min(...all))}</dd>
+              <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(Math.min(...all))}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Previous close</dt>
-              <dd className="font-semibold">{formatPaise(stock.previousClosePaise)}</dd>
+              <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(stock.previousClosePaise)}</dd>
             </div>
           </dl>
         </section>
