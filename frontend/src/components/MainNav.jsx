@@ -4,7 +4,7 @@ import { NavLink } from 'react-router';
 const pages = [
   { to: '/dashboard', label: 'Dashboard', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
   { to: '/markets', label: 'Markets', icon: 'M6 3v4M4 7h4v8H4zM6 15v5M18 4v5M16 9h4v7h-4zM18 16v4M12 6v3M10 9h4v4h-4zM12 13v4' },
-  { to: '/holdings', label: 'Holdings', icon: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16' },
+  { to: '/portfolio', label: 'Portfolio', icon: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16' },
   { to: '/orders', label: 'Orders', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
 ];
 

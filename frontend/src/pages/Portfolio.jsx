@@ -21,8 +21,8 @@ function Profit({ invested, value }) {
   );
 }
 
-export function Holdings() {
-  usePageTitle('Holdings');
+export function Portfolio() {
+  usePageTitle('Portfolio');
   const { status, data, refresh, reload } = useApi('/holdings');
   const [order, setOrder] = useState(null);
   const [done, setDone] = useState(null);
@@ -36,7 +36,7 @@ export function Holdings() {
     <>
       <PageTop>
         <OrderDone order={done} />
-        <h1 className="text-5xl sm:text-6xl">Holdings</h1>
+        <h1 className="text-5xl sm:text-6xl">Portfolio</h1>
         {status === 'ready' && holdings.length > 0 && (
           <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
             <div>
