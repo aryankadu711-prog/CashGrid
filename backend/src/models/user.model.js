@@ -11,6 +11,8 @@ const userSchema = new mongoose.Schema(
     // select: false leaves the hash out of every query that doesn't ask for it.
     passwordHash: { type: String, required: true, select: false },
     passwordChangedAt: Date, // empty until the first change
+    proUntil: Date, // CashGrid Pro is on until this moment. Empty for someone who never had it
+    trialStartedAt: Date, // empty until the free week, which an account gets once
     cashPaise: {
       type: Number,
       required: true,
@@ -21,5 +23,7 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+export const isPro = (user) => user.proUntil > new Date();
 
 export const User = mongoose.model('User', userSchema);

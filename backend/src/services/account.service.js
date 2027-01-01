@@ -69,12 +69,12 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
 
 // Back to the first day: no stocks, no orders and the starting cash. The watchlist and alerts stay.
 // A transaction does all three or none, and waits for a trade that is happening right now.
-export function startAgain(userId) {
+export function startAgain(userId, cashPaise = STARTING_CASH_PAISE) {
   return mongoose.connection.withSession((session) =>
     session.withTransaction(async () => {
       const user = await User.findByIdAndUpdate(
         userId,
-        { cashPaise: STARTING_CASH_PAISE },
+        { cashPaise },
         { session, returnDocument: 'after' },
       );
       await Holding.deleteMany({ user: userId }, { session });

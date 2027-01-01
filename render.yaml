@@ -15,5 +15,9 @@ services:
         sync: false # Render asks for this once. Never write it here.
       - key: JWT_SECRET
         generateValue: true
+      - key: RAZORPAY_KEY_ID
+        sync: false # optional: a test key, for CashGrid Pro
+      - key: RAZORPAY_KEY_SECRET
+        sync: false # optional. Never write it here.
       - key: MONGOMS_DISABLE_POSTINSTALL
         value: '1' # skips a MongoDB download that only the tests need
