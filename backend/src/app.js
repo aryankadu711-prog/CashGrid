@@ -10,6 +10,7 @@ import { analyticsRouter } from './routes/analytics.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { holdingRouter, orderRouter } from './routes/order.routes.js';
+import { priceAlertRouter } from './routes/priceAlert.routes.js';
 import { stockRouter } from './routes/stock.routes.js';
 import { watchlistRouter } from './routes/watchlist.routes.js';
 
@@ -27,6 +28,7 @@ app.use('/api/stocks', stockRouter);
 app.use('/api/watchlist', watchlistRouter);
 app.use('/api/orders', orderRouter);
 app.use('/api/holdings', holdingRouter);
+app.use('/api/alerts', priceAlertRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/account', accountRouter);
 app.use('/api', notFound); // an unknown /api address gets JSON, not a web page

@@ -67,7 +67,7 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   return user.save();
 }
 
-// Back to the first day: no stocks, no orders and the starting cash. The watchlist stays.
+// Back to the first day: no stocks, no orders and the starting cash. The watchlist and alerts stay.
 // A transaction does all three or none, and waits for a trade that is happening right now.
 export function startAgain(userId) {
   return mongoose.connection.withSession((session) =>

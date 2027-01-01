@@ -1,9 +1,11 @@
 import cookieParser from 'cookie-parser';
 import { Server } from 'socket.io';
+import { publicAlert } from '../controllers/priceAlert.controller.js';
 import { publicWaitingOrder } from '../controllers/waitingOrder.controller.js';
 import { findUser } from '../middlewares/auth.middleware.js';
 import { pricesOf } from './exchange.service.js';
 import { movePrices } from './price.service.js';
+import { checkAlerts } from './priceAlert.service.js';
 import { fillWaitingOrders } from './waitingOrder.service.js';
 
 // With normal requests, the browser asks and the server answers. Socket.IO keeps a
@@ -37,6 +39,9 @@ export function startPriceFeed(httpServer, { everyMs = 3000 } = {}) {
         // Some waiting orders may have reached their price. Tell only their owners.
         for (const { waiting, cashPaise } of await fillWaitingOrders(moved)) {
           io.to(String(waiting.user)).emit('orderClosed', { waiting: publicWaitingOrder(waiting), cashPaise });
+        }
+        for (const alert of await checkAlerts(moved)) {
+          io.to(String(alert.user)).emit('alertReached', { alert: publicAlert(alert) });
         }
       }
     } catch (error) {
