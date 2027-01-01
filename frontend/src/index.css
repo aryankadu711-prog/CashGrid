@@ -37,6 +37,9 @@
   --color-up-soft: #e6eafc;
   --color-down: #c22f3d; /* a price that fell */
   --color-down-soft: #fdeaec;
+  --color-series-1: #3d54c4; /* the lines when comparing stocks, easy to tell apart for colour-blind people */
+  --color-series-2: #c25a10;
+  --color-series-3: #0f8a6a;
   --color-glow-purple: #dccff2; /* the soft light at the top of the page */
   --color-glow-blue: #cfdcf5;
   --color-glow: #b9b4f0; /* around the logo on the home page */
@@ -60,6 +63,9 @@
   --color-up-soft: #1f2740;
   --color-down: #ff7272;
   --color-down-soft: #3a1c20;
+  --color-series-1: #5b7cf0;
+  --color-series-2: #d9752b;
+  --color-series-3: #1fa37c;
   --color-glow-purple: #35243f;
   --color-glow-blue: #202c3f;
   --color-glow: #4a4a9c;

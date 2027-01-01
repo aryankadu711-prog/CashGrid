@@ -39,6 +39,12 @@ function findPlace(number) {
   return place;
 }
 
+// The path of the stocks inside the document, for one list or for 'all' of them.
+function stockPaths(number) {
+  const places = number === 'all' ? [...FIRST_NAMES.keys()] : [findPlace(number)];
+  return places.map((place) => `lists.${place}.stocks`);
+}
+
 // Gives [{ number: 1, name: 'Banks', symbols: ['SBIN'] }, …], always five.
 export async function getLists(userId) {
   const lists = await loadLists(userId);
@@ -54,17 +60,18 @@ export async function renameList(userId, number, name) {
   await Watchlist.updateOne({ user: userId }, { $set: { [`lists.${place}.name`]: name } });
 }
 
+// number is 1 to 5, or 'all'.
 export async function addStock(userId, number, symbol) {
-  const place = findPlace(number);
+  const paths = stockPaths(number);
   const stock = await findStock(symbol);
   await loadLists(userId); // makes the lists if this is the first time
   // $addToSet skips a stock that is already there.
-  await Watchlist.updateOne({ user: userId }, { $addToSet: { [`lists.${place}.stocks`]: stock._id } });
+  await Watchlist.updateOne({ user: userId }, { $addToSet: Object.fromEntries(paths.map((path) => [path, stock._id])) });
 }
 
 export async function removeStock(userId, number, symbol) {
-  const place = findPlace(number);
+  const paths = stockPaths(number);
   const stock = await findStock(symbol);
   await loadLists(userId);
-  await Watchlist.updateOne({ user: userId }, { $pull: { [`lists.${place}.stocks`]: stock._id } });
+  await Watchlist.updateOne({ user: userId }, { $pull: Object.fromEntries(paths.map((path) => [path, stock._id])) });
 }

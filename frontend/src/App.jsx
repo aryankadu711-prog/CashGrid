@@ -7,6 +7,7 @@ import { About } from './pages/About.jsx';
 import { Account } from './pages/Account.jsx';
 import { Alerts } from './pages/Alerts.jsx';
 import { Analytics } from './pages/Analytics.jsx';
+import { Compare } from './pages/Compare.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Home } from './pages/Home.jsx';
 import { LogIn } from './pages/LogIn.jsx';
@@ -51,6 +52,7 @@ export function App() {
         <Route element={<MemberLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/markets" element={<Markets />} />
+          <Route path="/compare" element={<Compare />} />
           <Route
             path="/stocks/:symbol"
             element={

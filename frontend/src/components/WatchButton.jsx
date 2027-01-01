@@ -40,6 +40,7 @@ export function WatchButton({ symbol, market }) {
 
 function WatchDialog({ symbol, market, onClose }) {
   const dialog = useRef(null);
+  const isInAll = market.lists.every((list) => list.symbols.includes(symbol));
 
   useEffect(() => {
     dialog.current.showModal();
@@ -73,7 +74,14 @@ function WatchDialog({ symbol, market, onClose }) {
         })}
       </ul>
       {market.error && <p role="alert" className="mt-3 rounded-lg bg-down-soft px-4 py-3 text-down">{market.error}</p>}
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => (isInAll ? market.unwatch : market.watch)('all', symbol)}
+          className="rounded-lg border border-line px-4 py-2.5 font-medium outline-offset-2 outline-link hover:bg-soft"
+        >
+          {isInAll ? 'Unselect all' : 'Select all'}
+        </button>
         <button
           type="button"
           onClick={() => dialog.current.close()}

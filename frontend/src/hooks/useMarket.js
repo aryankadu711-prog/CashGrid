@@ -29,9 +29,9 @@ export function useMarket() {
     load();
   }, [load]);
 
-  // Changes one list on the screen. update gets the old list and gives the new parts.
+  // Changes one list on the screen, or 'all' of them. update gets the old list and gives the new parts.
   const updateList = (number, update) =>
-    setLists((all) => all.map((list) => (list.number === number ? { ...list, ...update(list) } : list)));
+    setLists((all) => all.map((list) => (number === 'all' || list.number === number ? { ...list, ...update(list) } : list)));
 
   async function change(number, symbol, method, update) {
     setError('');

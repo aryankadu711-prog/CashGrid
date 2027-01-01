@@ -137,6 +137,18 @@ describe('watchlist', () => {
     ]);
   });
 
+  it('adds a stock to all lists and removes it from all', async () => {
+    const asha = await newUser('asha');
+    const all = async () => (await asha.get('/api/watchlist')).body.lists.map((list) => list.symbols);
+    await asha.put('/api/watchlist/3/TCS');
+    expect((await asha.put('/api/watchlist/all/TCS')).status).toBe(204);
+    expect(await all()).toEqual(Array(5).fill(['TCS']));
+    await asha.put('/api/watchlist/2/ITC');
+    await asha.delete('/api/watchlist/all/TCS');
+    expect(await all()).toEqual([[], ['ITC'], [], [], []]);
+    expect((await asha.patch('/api/watchlist/all').send({ name: 'x' })).status).toBe(404);
+  });
+
   it('refuses a wrong name or number', async () => {
     const asha = await newUser('asha');
     for (const name of ['', '   ', 'x'.repeat(21), 'list 2']) {

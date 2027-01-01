@@ -91,6 +91,16 @@ it('adds a stock to one of the watchlists and removes it', async () => {
   expect(list().getByText(/This list is empty/)).toBeTruthy();
 });
 
+it('selects and unselects all watchlists with one button', async () => {
+  openApp('/dashboard', { ...market, 'PUT /api/watchlist/all/TCS': [204], 'DELETE /api/watchlist/all/TCS': [204] });
+  await screen.findByRole('region', { name: 'Chosen stock' });
+  await openLists('TCS');
+  await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Unselect all' }));
+  await screen.findByRole('button', { name: 'Select all' });
+  expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([]);
+});
+
 it('leaves the watchlist alone when saving fails', async () => {
   openApp('/dashboard', { ...market, 'DELETE /api/watchlist/1/TCS': [500, { error: 'Something went wrong' }] });
   await screen.findByRole('region', { name: 'Chosen stock' });

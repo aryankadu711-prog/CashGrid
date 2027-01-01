@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { ExchangeSwitch } from '../components/ExchangeSwitch.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { PageTop } from '../components/Page.jsx';
@@ -33,7 +34,12 @@ export function Markets() {
             <h1 className="text-5xl sm:text-6xl">Markets</h1>
             <p className="mt-2 text-muted">Colours show the change since yesterday. Lines show the latest prices.</p>
           </div>
-          <ExchangeSwitch exchange={exchange} onChange={setExchange} />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link to={`/compare?exchange=${exchange}`} className="font-medium text-link underline outline-link">
+              Compare stocks
+            </Link>
+            <ExchangeSwitch exchange={exchange} onChange={setExchange} />
+          </div>
         </div>
       </PageTop>
 
