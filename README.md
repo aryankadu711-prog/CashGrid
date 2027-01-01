@@ -21,7 +21,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **Analytics:** your total value day by day, and how your sales turned out.
 - **Account:** badges to win, a download of all your orders, and a fresh start whenever you want one.
 - **Harshad, the chatbot:** answers questions about prices on any day, your trades and how the site works. Built from rules that look everything up in the database, without an outside AI service.
-- **CashGrid Pro:** price bands and RSI on charts, a Pro report and a bigger fresh start, with a free week and monthly or yearly plans through Razorpay in test mode. No real money is taken.
+- **CashGrid Pro:** price bands and RSI on charts, a Pro report and a bigger fresh start, with a free week and monthly or yearly plans that renew until you cancel. Payments are practice: a dummy card or UPI code, or Razorpay’s test mode once its keys are set. No real money is taken.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
 - **Compare:** two or three stocks on one chart, as growth over a month to five years.
 - **Stocks:** search, five watchlists you can name, and a line or candle price chart for each stock.

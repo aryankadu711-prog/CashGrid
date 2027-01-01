@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { send, sendPrices } from './helpers/fakeSocket.js';
@@ -38,7 +38,7 @@ it('moves the profit on the portfolio page', async () => {
 it('says when prices are not live', async () => {
   openApp('/dashboard', base);
   expect(await screen.findByText('Connecting to live prices…')).toBeTruthy();
-  send('connect');
+  await waitFor(() => send('connect')); // the page starts to listen a moment after it appears
   expect(screen.getByText('Prices are live')).toBeTruthy();
   send('disconnect');
   expect(screen.getByText('Connecting to live prices…')).toBeTruthy();

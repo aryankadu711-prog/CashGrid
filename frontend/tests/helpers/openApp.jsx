@@ -39,7 +39,7 @@ export const freePlan = {
   isPro: false,
   proUntil: null,
   canTry: true,
-  canPay: true,
+  payWith: 'RAZORPAY',
   subscription: null,
   plans: [{ cycle: 'MONTHLY', pricePaise: 19_900 }, { cycle: 'YEARLY', pricePaise: 199_900 }],
 };

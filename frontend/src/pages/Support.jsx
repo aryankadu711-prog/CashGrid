@@ -33,7 +33,7 @@ const questions = [
   {
     question: 'Does CashGrid Pro cost real money?',
     answer:
-      'No. Payments run in Razorpay’s test mode, so please use a test card and never your real one. You type the card in Razorpay’s own window, and CashGrid never sees it. You can cancel at any time on the Pro page, and the free week ends by itself.',
+      'No. Payments are practice, so please use the dummy card on the page and never your real one. No card number is sent to CashGrid. You can cancel at any time on the Pro page, and the free week ends by itself.',
   },
   {
     question: 'Why did my waiting order fail?',
