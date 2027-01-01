@@ -4,6 +4,7 @@ import { HttpError } from '../middlewares/error.middleware.js';
 import { Holding } from '../models/holding.model.js';
 import { Order } from '../models/order.model.js';
 import { STARTING_CASH_PAISE, User } from '../models/user.model.js';
+import { WaitingOrder } from '../models/waitingOrder.model.js';
 import { replay } from './analytics.service.js';
 import { HASH_ROUNDS } from './auth.service.js';
 import { indianDay } from './dailyPrice.service.js';
@@ -78,6 +79,7 @@ export function startAgain(userId) {
       );
       await Holding.deleteMany({ user: userId }, { session });
       await Order.deleteMany({ user: userId }, { session });
+      await WaitingOrder.deleteMany({ user: userId }, { session });
       return user;
     }),
   );

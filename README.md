@@ -15,6 +15,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **Accounts:** sign up and log in, with ₹1,00,000 of virtual cash to start.
 - **NSE and BSE:** a section for each exchange, with its own simulated prices. Shares bought on one can be sold on the other.
 - **Trading:** buy and sell, with profit or loss and order history.
+- **Orders at your price:** limit, stop-loss and target orders wait on the server and go through when the price gets there.
 - **Portfolio:** your best and worst stocks, and how your money is split between sectors.
 - **Analytics:** your total value day by day, and how your sales turned out.
 - **Account:** badges to win, a download of all your orders, and a fresh start whenever you want one.
@@ -135,7 +136,9 @@ All addresses start with `/api`. Everything except health, sign up, login and lo
 | `GET /stocks/:symbol/history?exchange=NSE` | One stock with its past prices |
 | `GET /watchlist` | The symbols in the user's watchlist |
 | `PUT /watchlist/:symbol`, `DELETE /watchlist/:symbol` | Add or remove a stock |
-| `GET /orders`, `POST /orders` | List orders, or buy and sell |
+| `GET /orders`, `POST /orders` | List orders, or buy and sell, with an optional stop-loss and target |
+| `GET /orders/waiting`, `POST /orders/waiting` | List orders that wait for a price, or add one |
+| `DELETE /orders/waiting/:id` | Cancel a waiting order |
 | `GET /holdings` | The stocks the user owns |
 | `GET /analytics` | The user's total value over time and the profit of each sale |
 | `GET /account`, `PATCH /account` | Badges and member details, or a new name |

@@ -4,6 +4,7 @@ import { PageCard, PageTop } from '../components/Page.jsx';
 import { SalesReview } from '../components/SalesReview.jsx';
 import { ValueChart } from '../components/ValueChart.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useOrderUpdates } from '../hooks/useOrderUpdates.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
 
@@ -72,7 +73,8 @@ function Results({ data }) {
 
 export function Analytics() {
   usePageTitle('Analytics');
-  const { status, data, reload } = useApi('/analytics');
+  const { status, data, refresh, reload } = useApi('/analytics');
+  useOrderUpdates(refresh);
   const isReady = status === 'ready';
 
   return (

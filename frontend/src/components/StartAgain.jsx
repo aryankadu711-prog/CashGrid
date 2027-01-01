@@ -30,7 +30,7 @@ export function StartAgain({ onDone }) {
   return (
     <div>
       <p className="max-w-xl text-muted">
-        This deletes all your stocks, orders and badges, and gives you ₹1,00,000 of virtual cash
+        This deletes all your stocks, orders, waiting orders and badges, and gives you ₹1,00,000 of virtual cash
         again. Your watchlist stays. Download your tradebook first if you want to keep your orders.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-4">

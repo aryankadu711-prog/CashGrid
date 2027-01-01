@@ -29,6 +29,8 @@ export const emptyMarket = {
   'GET /api/holdings': [200, { holdings: [] }],
 };
 
+export const nothingWaiting = { 'GET /api/orders/waiting': [200, { waiting: [], finished: [] }] };
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -40,7 +42,7 @@ afterEach(() => {
 // answers maps 'METHOD /path' to [status, body].
 export function openApp(url, answers) {
   vi.stubGlobal('fetch', async (path, { method }) => {
-    const [status, body] = answers[`${method} ${path}`];
+    const [status, body] = { ...nothingWaiting, ...answers }[`${method} ${path}`];
     return new Response(body && JSON.stringify(body), { status });
   });
   render(

@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useExchange } from '../hooks/useExchange.js';
+import { useOrderUpdates } from '../hooks/useOrderUpdates.js';
 import { useMarket } from '../hooks/useMarket.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
@@ -20,6 +21,7 @@ export function Dashboard() {
   const { user } = useAuth();
   const market = useMarket();
   const account = useApi('/holdings');
+  useOrderUpdates(account.refresh);
   const { withLivePrice } = usePrices();
   const [exchange, setExchange] = useExchange();
   const [symbol, setSymbol] = useState(null); // the stock the user chose

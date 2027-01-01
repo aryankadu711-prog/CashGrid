@@ -16,6 +16,16 @@ const questions = [
       'Prices keep moving. An order uses the price at the moment it reaches the server, and the message afterwards shows the exact total.',
   },
   {
+    question: 'What are limit, stop-loss and target orders?',
+    answer:
+      'They wait for a price. A limit order buys when a price falls to yours, or sells when it rises to yours. A stop-loss sells when a price falls too far, and a target sells when it rises enough. Simulated prices only move while someone has CashGrid open, so that is when orders go through.',
+  },
+  {
+    question: 'Why did my waiting order fail?',
+    answer:
+      'CashGrid does not set your cash or shares aside. If you no longer have enough of them when the price gets there, the order fails and the Orders page says why.',
+  },
+  {
     question: 'Why is the site slow to open sometimes?',
     answer: 'It goes to sleep when nobody has used it for a while. The first visit can take about a minute.',
   },
