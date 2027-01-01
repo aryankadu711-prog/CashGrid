@@ -20,6 +20,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **Portfolio:** your best and worst stocks, and how your money is split between sectors.
 - **Analytics:** your total value day by day, and how your sales turned out.
 - **Account:** badges to win, a download of all your orders, and a fresh start whenever you want one.
+- **Harshad, the chatbot:** answers questions about prices on any day, your trades and how the site works. Built from rules that look everything up in the database, without an outside AI service.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
 - **Compare:** two or three stocks on one chart, as growth over a month to five years.
 - **Stocks:** search, five watchlists you can name, and a line or candle price chart for each stock.
