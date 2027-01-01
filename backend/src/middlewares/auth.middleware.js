@@ -25,25 +25,29 @@ export function endSession(res) {
 
 // Returns what the token says: sub is the user's id and iat is when they logged in, in seconds.
 // Throws when the token is missing, changed or too old.
-export function readSession(cookies) {
+function readSession(cookies) {
   return jwt.verify(cookies[COOKIE], env.jwtSecret, { algorithms: ['HS256'] });
+}
+
+// Finds the user of a login cookie, or throws. The live price connection uses this too.
+export async function findUser(cookies) {
+  let session;
+  try {
+    session = readSession(cookies);
+  } catch {
+    throw new HttpError(401, 'Please log in');
+  }
+
+  const user = await User.findById(session.sub);
+  // Changing the password ends every login from before that moment, on all devices.
+  const changedAt = Math.floor((user?.passwordChangedAt ?? 0) / 1000);
+  if (!user || session.iat < changedAt) throw new HttpError(401, 'Please log in');
+  return user;
 }
 
 // Put this in front of any route that needs a logged-in user.
 // The controller can then use req.user.
 export async function requireAuth(req, res, next) {
-  let session;
-  try {
-    session = readSession(req.cookies);
-  } catch {
-    throw new HttpError(401, 'Please log in');
-  }
-
-  req.user = await User.findById(session.sub);
-  if (!req.user) throw new HttpError(401, 'Please log in');
-
-  // Changing the password ends every login from before that moment, on all devices.
-  const changedAt = Math.floor((req.user.passwordChangedAt ?? 0) / 1000);
-  if (session.iat < changedAt) throw new HttpError(401, 'Please log in');
+  req.user = await findUser(req.cookies);
   next();
 }
