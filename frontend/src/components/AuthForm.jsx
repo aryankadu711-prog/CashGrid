@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { usePageTitle } from '../hooks/usePageTitle.js';
+import { FormField } from './FormField.jsx';
 
 // Sign up and log in are the same form with different fields, so they share this.
 export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, footer }) {
@@ -34,29 +35,9 @@ export function AuthForm({ title, fields, submitLabel, busyLabel, onSubmit, foot
           </p>
         )}
 
-        {fields.map(({ name, label, hint, ...input }) => {
-          const message = fieldErrors[name];
-          return (
-            <div key={name}>
-              <label htmlFor={name} className="block font-medium">
-                {label}
-              </label>
-              <input
-                id={name}
-                name={name}
-                aria-invalid={Boolean(message)}
-                aria-describedby={message || hint ? `${name}-note` : undefined}
-                className="mt-1.5 block w-full rounded-lg border border-field px-3 py-2.5 focus:outline-2 focus:outline-offset-1 focus:outline-link aria-invalid:border-down"
-                {...input}
-              />
-              {(message || hint) && (
-                <p id={`${name}-note`} className={`mt-1.5 text-sm ${message ? 'text-down' : 'text-muted'}`}>
-                  {message ?? hint}
-                </p>
-              )}
-            </div>
-          );
-        })}
+        {fields.map((field) => (
+          <FormField key={field.name} error={fieldErrors[field.name]} {...field} />
+        ))}
 
         <button
           type="submit"

@@ -21,7 +21,8 @@ const questions = [
   },
   {
     question: 'I forgot my password. Can I reset it?',
-    answer: 'Not yet. For now, you can create a new account with a different email.',
+    answer:
+      'Not yet. For now, you can create a new account with a different email. If you still know your password, you can change it on your Account page.',
   },
 ];
 

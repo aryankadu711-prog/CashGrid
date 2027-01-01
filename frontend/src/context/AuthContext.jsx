@@ -29,8 +29,11 @@ export function AuthProvider({ children }) {
   // Call this when the server says the login has run out. The guard then shows the login page.
   const sessionExpired = useCallback(() => setUser(null), []);
 
+  // Call this when something about the user changed, such as { name: 'Asha' }.
+  const updateUser = useCallback((changes) => setUser((old) => old && { ...old, ...changes }), []);
+
   // Call this after an order, with the new balance from the server.
-  const updateCash = useCallback((cashPaise) => setUser((old) => old && { ...old, cashPaise }), []);
+  const updateCash = useCallback((cashPaise) => updateUser({ cashPaise }), [updateUser]);
 
   const value = useMemo(
     () => ({
@@ -52,9 +55,10 @@ export function AuthProvider({ children }) {
         setUser(null);
       },
       sessionExpired,
+      updateUser,
       updateCash,
     }),
-    [status, user, checkSession, sessionExpired, updateCash],
+    [status, user, checkSession, sessionExpired, updateUser, updateCash],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;
