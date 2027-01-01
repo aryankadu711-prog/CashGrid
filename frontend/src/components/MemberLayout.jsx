@@ -5,7 +5,7 @@ import { ChatProvider } from '../context/ChatContext.jsx';
 import { PricesProvider } from '../context/PricesContext.jsx';
 import { AlertsLink } from './AlertsLink.jsx';
 import { Avatar } from './Avatar.jsx';
-import { AskHarshadLink } from './AskHarshad.jsx';
+import { AskHarshadLink } from './AskHarshadLink.jsx';
 import { Chat } from './Chat.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
 import { Logo } from './Logo.jsx';

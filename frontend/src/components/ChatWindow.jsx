@@ -72,11 +72,6 @@ export function ChatWindow({ firstName, popsUp, onPopsUp, onClose }) {
           <h2 className="font-serif text-3xl leading-none">Harshad</h2>
           <p className="mt-1.5 text-sm text-muted">{busy ? 'Looking it up…' : 'CashGrid’s assistant, not a real person'}</p>
           <p className="mt-3 flex flex-wrap gap-2">
-            {canSpeak() && (
-              <button type="button" aria-pressed={hasVoice} onClick={toggleVoice} className={option}>
-                Voice {hasVoice ? 'on' : 'off'}
-              </button>
-            )}
             <button type="button" aria-pressed={popsUp} onClick={() => onPopsUp(!popsUp)} className={option}>
               Tips {popsUp ? 'on' : 'off'}
             </button>
@@ -137,6 +132,18 @@ export function ChatWindow({ firstName, popsUp, onPopsUp, onClose }) {
           autoComplete="off"
           className="min-w-0 flex-1 rounded-full border border-field bg-card px-4 py-2 text-base outline-offset-2 outline-link placeholder:text-muted"
         />
+        {canSpeak() && (
+          <button
+            type="button"
+            aria-label="Read answers aloud"
+            aria-pressed={hasVoice}
+            title={hasVoice ? 'Voice is on' : 'Voice is off'}
+            onClick={toggleVoice}
+            className="grid size-11 shrink-0 place-items-center rounded-full border border-field text-muted outline-offset-2 outline-link hover:bg-soft aria-pressed:border-link aria-pressed:bg-picked aria-pressed:text-link"
+          >
+            <SpeakerIcon isOn={hasVoice} />
+          </button>
+        )}
         <button
           type="submit"
           disabled={busy || !text.trim()}
@@ -146,5 +153,15 @@ export function ChatWindow({ firstName, popsUp, onPopsUp, onClose }) {
         </button>
       </form>
     </section>
+  );
+}
+
+// A speaker with sound waves when the voice is on, and with a cross when it is off.
+function SpeakerIcon({ isOn }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+      <path d={isOn ? 'M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11' : 'M16 9.5l5 5M21 9.5l-5 5'} />
+    </svg>
   );
 }

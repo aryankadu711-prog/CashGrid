@@ -32,12 +32,8 @@ export function Chat() {
   if (isOpen) return <ChatWindow firstName={firstName} popsUp={popsUp} onPopsUp={setPopsUp} onClose={close} />;
 
   return (
-    <div
-      className={`pointer-events-none fixed right-3 z-10 flex flex-col items-end sm:right-6 sm:flex-row ${
-        // When he pops up, he rises from the edge of the screen, or from the menu on phones.
-        popUp ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))] lg:bottom-0' : 'bottom-[calc(4.25rem+env(safe-area-inset-bottom))] lg:bottom-4'
-      }`}
-    >
+    // He stands on the edge of the screen, or on the menu on phones.
+    <div className="pointer-events-none fixed right-2 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 flex flex-col items-end sm:right-4 sm:flex-row lg:bottom-0">
       {popUp && (
         <div className="chat-item pointer-events-auto relative mb-2 w-60 rounded-2xl rounded-br-sm border border-line bg-card p-4 pr-9 shadow-2xl sm:mb-24 sm:w-68">
           {popUp.title && <p className="font-serif text-2xl leading-tight">{popUp.title}</p>}
@@ -79,25 +75,42 @@ export function Chat() {
         onClick={() => open()}
         aria-label="Chat with Harshad"
         title="Chat with Harshad"
-        className={`pointer-events-auto shrink-0 outline-offset-2 outline-link transition-transform hover:scale-105 ${
-          popUp ? 'harshad-rise w-32 rounded-2xl sm:w-52' : 'size-16 overflow-hidden rounded-full border-2 border-link bg-picked shadow-xl lg:size-20'
+        className={`harshad-rise group pointer-events-auto relative shrink-0 rounded-2xl outline-offset-2 outline-link transition-[width] duration-500 ${
+          popUp ? 'w-32 sm:w-52' : 'w-20 sm:w-32'
         }`}
       >
-        {popUp ? <PopUpHarshad key={popUp.text} popUp={popUp} /> : <Harshad view="face" className="size-full" />}
+        <LivingHarshad popUp={popUp} />
+        {!popUp && (
+          <span className="absolute -top-6 left-1/2 -translate-x-1/2 rounded-full bg-action px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-action-ink shadow-lg transition-transform group-hover:scale-110">
+            Ask me
+          </span>
+        )}
       </button>
     </div>
   );
 }
 
-// He waves for a hello, talks for about as long as the text takes, and then stands still.
-function PopUpHarshad({ popUp }) {
-  const [isTalking, setIsTalking] = useState(true);
-  const time = popUp.isHello ? 6_000 : talkTime(popUp.text);
+const restTime = 9_000; // between two small movements, in milliseconds
+const moveTime = 2_600;
+
+// He waves for a hello and talks during a tip. In between he stands there, and waves or gestures now and then.
+function LivingHarshad({ popUp }) {
+  const [mood, setMood] = useState('calm');
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsTalking(false), time);
+    let timer;
+    const next = (moods, [time, ...times]) => {
+      setMood(moods[0]);
+      timer = setTimeout(() => next([...moods.slice(1), moods[0]], [...times, time]), time);
+    };
+    if (popUp) {
+      setMood(popUp.isHello ? 'wave' : 'talk');
+      timer = setTimeout(() => setMood('calm'), popUp.isHello ? 6_000 : talkTime(popUp.text));
+    } else {
+      next(['calm', 'think', 'calm', 'wave'], [restTime, moveTime, restTime, moveTime]);
+    }
     return () => clearTimeout(timer);
-  }, [time]);
+  }, [popUp]);
 
-  return <Harshad view="waist" mood={!isTalking ? 'calm' : popUp.isHello ? 'wave' : 'talk'} className="w-full drop-shadow-2xl" />;
+  return <Harshad view="waist" mood={mood} className="w-full drop-shadow-2xl" />;
 }

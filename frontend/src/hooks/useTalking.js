@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { talkTime } from '../lib/harshad.js';
 
+const SPEED = 1.3; // 1 is the ordinary speed of the voice
+
 export const canSpeak = () => 'speechSynthesis' in window;
 
 // Makes Harshad talk: his mouth moves, and with the voice on, the browser reads the text aloud.
@@ -25,6 +27,7 @@ export function useTalking(hasVoice) {
       }
       const speech = new SpeechSynthesisUtterance(text.replaceAll('•', ''));
       speech.lang = 'en-IN';
+      speech.rate = SPEED;
       const voices = window.speechSynthesis.getVoices().filter(({ lang }) => /^en[-_]IN/.test(lang));
       speech.voice = voices.find(({ name }) => /rishi|ravi|prabhat|male/i.test(name) && !/female/i.test(name)) ?? voices[0] ?? null;
       speech.onend = () => setIsTalking(false);
