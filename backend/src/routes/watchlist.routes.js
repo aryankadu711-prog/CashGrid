@@ -18,5 +18,6 @@ export const watchlistRouter = Router();
 watchlistRouter.use(requireAuth); // protects every route below
 watchlistRouter.get('/', getWatchlists);
 watchlistRouter.patch('/:number', validateBody(nameSchema), renameWatchlist); // number is 1 to 5
+// Here number can also be 'all'.
 watchlistRouter.put('/:number/:symbol', addToWatchlist);
 watchlistRouter.delete('/:number/:symbol', removeFromWatchlist);
