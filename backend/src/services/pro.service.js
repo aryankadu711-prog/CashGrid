@@ -2,6 +2,7 @@ import { env } from '../config/env.js';
 import { HttpError } from '../middlewares/error.middleware.js';
 import { RazorpayPlan, Subscription } from '../models/subscription.model.js';
 import { isPro, User } from '../models/user.model.js';
+import { catchUp, chargeAgain, createPractice } from './practicePayment.service.js';
 import * as razorpay from './razorpay.service.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -38,8 +39,13 @@ async function save(subscription, remote) {
 
 // Asks Razorpay what happened to this user's subscriptions, such as a renewal.
 async function checkSubscriptions(userId) {
+  for (const practice of await findOpen(userId, { provider: 'PRACTICE' })) {
+    const { paidUntil } = await catchUp(practice);
+    await extendPro(userId, paidUntil);
+  }
+
   if (!razorpay.canPay()) return;
-  const open = await findOpen(userId).limit(5);
+  const open = await findOpen(userId, { provider: 'RAZORPAY' }).limit(5);
   const old = open.filter(({ checkedAt }) => !checkedAt || Date.now() - checkedAt > CHECK_AGAIN);
   await Promise.all(
     old.map(async (subscription) => {
@@ -61,13 +67,16 @@ export async function getPro(userId) {
     isPro: isPro(user),
     proUntil: user.proUntil ?? null,
     canTry: !user.trialStartedAt && !user.proUntil,
-    canPay: razorpay.canPay(),
+    payWith: razorpay.canPay() ? 'RAZORPAY' : 'PRACTICE',
     subscription: running && {
       cycle: running.cycle,
       pricePaise: running.pricePaise,
       status: running.status,
       paidUntil: running.paidUntil ?? null,
       willCancel: running.willCancel,
+      isPractice: running.provider === 'PRACTICE',
+      method: running.method ?? null,
+      payments: running.payments.toReversed(), // the newest first
     },
     plans: Object.entries(plans).map(([cycle, { pricePaise }]) => ({ cycle, pricePaise })),
   };
@@ -103,14 +112,37 @@ async function findPlanId(cycle) {
   return id;
 }
 
-// Prepares a payment. The browser then opens Razorpay's window with the answer.
-export async function subscribe(userId, cycle) {
-  if (!razorpay.canPay()) throw new HttpError(409, 'Payments are not switched on yet');
+// The plans that could still take money. Nobody may have two of those.
+async function refuseSecondPlan(userId) {
   await checkSubscriptions(userId);
   const open = await findOpen(userId);
   if (open.some(({ status, willCancel }) => RUNNING.includes(status) && !willCancel)) {
     throw new HttpError(409, 'You already have a Pro plan');
   }
+  return open;
+}
+
+// A pretend payment, which always goes through.
+export async function payPractice(userId, { cycle, method }) {
+  if (razorpay.canPay()) throw new HttpError(409, 'Please pay with Razorpay');
+  await refuseSecondPlan(userId);
+  const { paidUntil } = await createPractice({ userId, cycle, method, pricePaise: plans[cycle].pricePaise });
+  await extendPro(userId, paidUntil);
+}
+
+// Takes the next pretend payment right now, so that you can see a renewal without waiting a month.
+export async function renewPractice(userId) {
+  await checkSubscriptions(userId);
+  const running = await findOpen(userId, { provider: 'PRACTICE', willCancel: false }).findOne();
+  if (!running) throw new HttpError(409, 'You have no plan to renew');
+  const { paidUntil } = await chargeAgain(running, new Date());
+  await extendPro(userId, paidUntil);
+}
+
+// Prepares a payment. The browser then opens Razorpay's window with the answer.
+export async function subscribe(userId, cycle) {
+  if (!razorpay.canPay()) throw new HttpError(409, 'Payments are not switched on yet');
+  const open = await refuseSecondPlan(userId);
 
   const { pricePaise, totalCount } = plans[cycle];
   // Someone who closed the window and came back pays the same one, not a second one.
@@ -152,6 +184,11 @@ export async function cancel(userId) {
   const running = await findOpen(userId, { status: { $in: RUNNING }, willCancel: false });
   if (running.length === 0) throw new HttpError(409, 'You have no plan to cancel');
   for (const subscription of running) {
+    if (subscription.provider === 'PRACTICE') {
+      subscription.willCancel = true;
+      await subscription.save();
+      continue;
+    }
     // Razorpay can wait for the end of a period only when one is running.
     const atCycleEnd = subscription.status === 'active';
     const remote = await razorpay.cancelSubscription(subscription.razorpayId, atCycleEnd);

@@ -151,8 +151,64 @@ describe('paying', () => {
     expect(res.body.error).toContain('did not answer');
 
     env.razorpayKeySecret = undefined;
-    expect((await asha.get('/api/pro')).body).toMatchObject({ canPay: false, canTry: true });
+    expect((await asha.get('/api/pro')).body).toMatchObject({ payWith: 'PRACTICE', canTry: true });
     expect((await subscribe()).status).toBe(409);
+  });
+});
+
+describe('practice payments', () => {
+  const pay = (body = { cycle: 'MONTHLY', method: 'CARD' }) => asha.post('/api/pro/practice').send(body);
+  beforeEach(() => {
+    env.razorpayKeyId = undefined;
+    env.razorpayKeySecret = undefined;
+  });
+
+  it('turns Pro on, without keeping a card number', async () => {
+    const res = await pay({ cycle: 'YEARLY', method: 'UPI', number: '4111111111111111' });
+    expect(res.body).toMatchObject({
+      isPro: true,
+      subscription: { isPractice: true, method: 'UPI', payments: [{ amountPaise: 199900 }] },
+    });
+    expect(JSON.stringify(await Subscription.find().lean())).not.toContain('4111');
+    expect(calls).toHaveLength(0);
+    expect((await pay()).status).toBe(409);
+    expect((await pay({ cycle: 'MONTHLY', method: 'CASH' })).status).toBe(400);
+  });
+
+  it('takes the next payments by itself', async () => {
+    await pay();
+    const start = new Date('2026-08-31T10:00:00Z');
+    await Subscription.updateOne({}, { createdAt: start, paidUntil: new Date('2026-09-30T10:00:00Z') }, { timestamps: false, overwriteImmutable: true });
+    await User.updateOne({}, { proUntil: new Date('2026-09-30T10:00:00Z') });
+    expect(await isPro()).toBe(true);
+    const { subscription } = (await asha.get('/api/pro')).body;
+    expect(subscription.payments.slice(-3).map(({ paidAt }) => paidAt.slice(0, 10))).toEqual(['2026-10-31', '2026-09-30', expect.any(String)]);
+    expect(Date.parse(subscription.paidUntil)).toBeGreaterThan(Date.now());
+  });
+
+  it('shows a renewal at once, also for two clicks at the same moment', async () => {
+    const before = (await pay()).body.subscription.paidUntil;
+    await Promise.all([asha.post('/api/pro/practice/renew'), asha.post('/api/pro/practice/renew')]);
+    const { subscription } = (await asha.get('/api/pro')).body;
+    expect(Date.parse(subscription.paidUntil)).toBeGreaterThan(Date.parse(before));
+    const months = Math.round((Date.parse(subscription.paidUntil) - Date.now()) / (30.4 * DAY));
+    expect(months).toBe(subscription.payments.length);
+  });
+
+  it('stops after cancelling, when the paid time is over', async () => {
+    await pay();
+    expect((await asha.post('/api/pro/cancel')).body).toMatchObject({ isPro: true, subscription: { willCancel: true } });
+    expect((await asha.post('/api/pro/practice/renew')).status).toBe(409);
+    await Subscription.updateOne({}, { paidUntil: new Date(Date.now() - 1000) });
+    await User.updateOne({}, { proUntil: new Date(Date.now() - 1000) });
+    expect(await isPro()).toBe(false);
+    expect((await asha.get('/api/pro')).body.subscription).toBeNull();
+  });
+
+  it('is off while Razorpay is on', async () => {
+    env.razorpayKeyId = 'rzp_test_1';
+    env.razorpayKeySecret = SECRET;
+    expect((await pay()).status).toBe(409);
   });
 });
 

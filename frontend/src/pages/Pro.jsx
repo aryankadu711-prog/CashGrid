@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { PageTop } from '../components/Page.jsx';
 import { ProCheckout } from '../components/ProCheckout.jsx';
@@ -12,7 +13,7 @@ export function Pro() {
   usePageTitle('CashGrid Pro');
   const { updateUser } = useAuth();
   const { status, data: pro, refresh, reload } = useApi('/pro');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(useLocation().state?.message ?? ''); // the practice checkout sends one
 
   // The rest of the site looks at user.isPro, so keep it the same as the newest answer.
   useEffect(() => {

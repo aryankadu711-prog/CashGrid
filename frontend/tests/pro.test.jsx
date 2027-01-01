@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { priceBands, relativeStrength } from '../src/lib/analysis.js';
+import { checkCard, formatCard, formatExpiry, testCards } from '../src/lib/practiceCard.js';
 import { asha, freePlan, openApp } from './helpers/openApp.jsx';
 
 vi.mock('../src/components/StockChart.jsx', () => ({ StockChart: () => null })); // needs a canvas
@@ -64,15 +65,59 @@ it('changes nothing when the user closes the window', async () => {
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
-it('starts the free week, also when payments are off', async () => {
-  let plan = { ...freePlan, canPay: false };
+it('pays with the dummy card, and refuses every other card', async () => {
+  let plan = { ...freePlan, payWith: 'PRACTICE' };
+  const practice = { ...paid.subscription, isPractice: true, method: 'CARD', payments: [{ paidAt: '2027-01-01T12:00:00Z', amountPaise: 19_900 }] };
+  openApp('/pro', {
+    ...member,
+    'GET /api/pro': () => [200, plan],
+    'POST /api/pro/practice': () => { plan = { ...paid, subscription: practice }; return [200, plan]; },
+  });
+  await userEvent.click(await screen.findByRole('radio', { name: /Monthly/ }));
+  await userEvent.click(screen.getByRole('link', { name: 'Subscribe for ₹199 a month' }));
+  vi.stubGlobal('fetch', vi.fn(fetch));
+
+  await userEvent.type(screen.getByLabelText('Card number'), '5500005555555559');
+  await click('Pay ₹199 with pretend money');
+  expect(screen.getByText(/never type a real card/)).toBeTruthy();
+  expect(screen.getByText('Type any 3 digits')).toBeTruthy();
+  expect(fetch).not.toHaveBeenCalled();
+
+  await click('Fill in the test card for me');
+  await click('Pay ₹199 with pretend money');
+  expect(await screen.findByText('Practice payment done. Welcome to CashGrid Pro!')).toBeTruthy();
+  expect(await screen.findByText('1 January 2027')).toBeTruthy();
+  expect(sent('/api/pro/practice')).toEqual({ cycle: 'MONTHLY', method: 'CARD' }); // and no card number
+});
+
+it('pays with the pretend UPI code', async () => {
+  openApp('/pro/checkout?cycle=YEARLY', { ...member, 'POST /api/pro/practice': [200, paid] });
+  await click('UPI QR');
+  expect(await screen.findByTitle('Practice QR code')).toBeTruthy();
+  vi.stubGlobal('fetch', vi.fn(fetch));
+  await click('Pretend that I scanned and paid');
+  expect(await screen.findByText('Practice payment done. Welcome to CashGrid Pro!')).toBeTruthy();
+  expect(sent('/api/pro/practice')).toEqual({ cycle: 'YEARLY', method: 'UPI' });
+});
+
+it('checks the date of a card', () => {
+  const now = new Date(2027, 0, 31);
+  const errors = (expiry) => checkCard({ number: testCards.good, expiry, cvv: '123' }, now);
+  expect(errors('01 / 27')).toEqual({});
+  expect(errors('12 / 26')).toHaveProperty('expiry');
+  expect(errors('13 / 30')).toHaveProperty('expiry');
+  expect(checkCard({ number: testCards.declined, expiry: '01 / 30', cvv: '123' }, now).number).toContain('declined');
+  expect(formatCard('41111111-11111111999')).toBe(testCards.good);
+  expect(formatExpiry('1230')).toBe('12 / 30');
+});
+
+it('starts the free week', async () => {
+  let plan = { ...freePlan, payWith: 'PRACTICE' };
   openApp('/pro', {
     ...member,
     'GET /api/pro': () => [200, plan],
     'POST /api/pro/trial': () => { plan = { ...plan, isPro: true, canTry: false, proUntil: '2027-01-08T12:00:00Z' }; return [200, plan]; },
   });
-  expect(await screen.findByText('Payments are not switched on yet')).toBeTruthy();
-  expect(screen.getByRole('button', { name: /Subscribe/ }).disabled).toBe(true);
   await click('Try Pro free for 7 days');
   expect(await screen.findByText('Your free week of Pro ends on 8 January 2027.')).toBeTruthy();
 });

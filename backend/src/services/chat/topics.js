@@ -83,7 +83,7 @@ export const topics = [
   },
   {
     words: ['cashgrid pro', 'pro plan', 'pro', 'subscription', 'subscribe', 'upgrade', 'premium', 'free trial', 'pricing', 'cancel my plan', 'cancel my subscription', 'credit card', 'debit card', 'upi'],
-    text: 'CashGrid Pro adds price bands and RSI on charts, a Pro report about your trading, and a fresh start with up to ₹50,00,000 of virtual cash. You can try it free for 7 days. Payments run in test mode, so no real money is taken, and you can cancel at any time on the Pro page.',
+    text: 'CashGrid Pro adds price bands and RSI on charts, a Pro report about your trading, and a fresh start with up to ₹50,00,000 of virtual cash. You can try it free for 7 days. Payments are only practice, so no real money is taken, and you can cancel at any time on the Pro page.',
     link: { to: '/pro', label: 'See CashGrid Pro' },
   },
   {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
 import { cycles, formatPrice, openCheckout } from '../lib/pro.js';
@@ -17,6 +18,13 @@ export function ProCheckout({ pro, onChange }) {
 
   const priceOf = (name) => pro.plans.find((plan) => plan.cycle === name).pricePaise;
   const saving = 1 - priceOf('YEARLY') / (12 * priceOf('MONTHLY'));
+
+  // Without Razorpay keys, the site uses our own pretend checkout.
+  const isPractice = pro.payWith === 'PRACTICE';
+  const payLabel = `Subscribe for ${formatPrice(priceOf(cycle))} a ${cycles[cycle].each}`;
+  const payStyle = pro.canTry
+    ? 'w-full rounded-lg border border-line px-5 py-3.5 font-semibold outline-offset-2 outline-link hover:bg-soft disabled:opacity-60'
+    : mainButton;
 
   // Runs an action with the same handling of errors for both buttons.
   async function run(name, action) {
@@ -89,14 +97,13 @@ export function ProCheckout({ pro, onChange }) {
             {busy === 'try' ? 'Starting…' : 'Try Pro free for 7 days'}
           </button>
         )}
-        <button
-          type="button"
-          onClick={pay}
-          disabled={Boolean(busy) || !pro.canPay}
-          className={pro.canTry ? 'w-full rounded-lg border border-line px-5 py-3.5 font-semibold outline-offset-2 outline-link hover:bg-soft disabled:opacity-60' : mainButton}
-        >
-          {busy === 'pay' ? 'Opening the payment…' : `Subscribe for ${formatPrice(priceOf(cycle))} a ${cycles[cycle].each}`}
-        </button>
+        {isPractice ? (
+          <Link to={`/pro/checkout?cycle=${cycle}`} className={`block text-center ${payStyle}`}>{payLabel}</Link>
+        ) : (
+          <button type="button" onClick={pay} disabled={Boolean(busy)} className={payStyle}>
+            {busy === 'pay' ? 'Opening the payment…' : payLabel}
+          </button>
+        )}
       </div>
       {pro.canTry && <p className="mt-2 text-sm text-muted">The free week needs no card, and it ends by itself.</p>}
 
@@ -112,7 +119,7 @@ export function ProCheckout({ pro, onChange }) {
       )}
 
       <div className="mt-5 rounded-xl bg-soft p-4 text-sm">
-        {pro.canPay ? (
+        {!isPractice ? (
           <>
             <p className="font-medium">Test mode: no real money is taken</p>
             <p className="mt-1 text-muted">
@@ -122,8 +129,8 @@ export function ProCheckout({ pro, onChange }) {
           </>
         ) : (
           <>
-            <p className="font-medium">Payments are not switched on yet</p>
-            <p className="mt-1 text-muted">You can still try Pro for a week, without a card.</p>
+            <p className="font-medium">Practice payments: no money is taken</p>
+            <p className="mt-1 text-muted">The next page has a dummy card and a UPI code to practise with. Please don’t type a real card.</p>
           </>
         )}
       </div>

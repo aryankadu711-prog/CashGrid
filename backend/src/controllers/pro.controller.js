@@ -27,3 +27,13 @@ export async function cancel(req, res) {
 export async function showReport(req, res) {
   res.json(await getReport(req.user.id));
 }
+
+export async function payPractice(req, res) {
+  await proService.payPractice(req.user.id, req.body);
+  res.json(await proService.getPro(req.user.id));
+}
+
+export async function renewPractice(req, res) {
+  await proService.renewPractice(req.user.id);
+  res.json(await proService.getPro(req.user.id));
+}

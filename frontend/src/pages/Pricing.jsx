@@ -37,7 +37,7 @@ export function Pricing() {
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-8 sm:pt-16">
       <h1 className="max-w-2xl text-5xl text-balance sm:text-6xl">Free to learn, Pro to go deeper</h1>
       <p className="mt-6 max-w-2xl text-lg text-muted">
-        CashGrid is a learning project, so payments run in test mode. No real money is taken, and only test cards work.
+        CashGrid is a learning project, so payments are only practice. No real money is taken, and only dummy cards work.
       </p>
       <div className="mt-12 grid gap-5 lg:grid-cols-2">
         <Plan title="Free" price="₹0" note="For as long as you like, without a card" items={free}>
