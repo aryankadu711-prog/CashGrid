@@ -15,7 +15,7 @@ const features = [
   },
   {
     title: 'Follow your favourites',
-    text: 'Search 29 well-known Indian companies, keep a watchlist and open a chart for each one.',
+    text: 'Search 29 well-known Indian companies, keep five watchlists and open a chart for each one.',
   },
 ];
 

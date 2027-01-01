@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { describePlan, toPaise } from '../src/lib/waitingOrders.js';
 import { send, sendPrices } from './helpers/fakeSocket.js';
-import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf, watchlists } from './helpers/openApp.jsx';
 
 vi.mock('../src/components/StockChart.jsx', () => ({ StockChart: () => null })); // needs a canvas
 
@@ -12,7 +12,7 @@ const waiting = { ...itc, id: 'w1', exchange: 'NSE', side: 'BUY', kind: 'LIMIT',
 const base = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks: [itc] }],
-  'GET /api/watchlist': [200, { symbols: [] }],
+  'GET /api/watchlist': [200, watchlists()],
   'GET /api/stocks/ITC/history?exchange=NSE': [200, { exchange: 'NSE', stock: itc, points: [] }],
   'GET /api/holdings': [200, { holdings: [{ ...itc, quantity: 4, investedPaise: 200_000 }] }],
   'GET /api/orders': [200, { orders: [], limit: 100 }],

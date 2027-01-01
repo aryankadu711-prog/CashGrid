@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { send, sendPrices } from './helpers/fakeSocket.js';
-import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf, watchlists } from './helpers/openApp.jsx';
 
 // The chart draws on a canvas, which these tests don't have. The browser check covers it.
 vi.mock('../src/components/StockChart.jsx', () => ({
@@ -13,7 +13,7 @@ const itc = { symbol: 'ITC', name: 'ITC Limited', prices: pricesOf(50_000, 50_00
 const base = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks: [itc] }],
-  'GET /api/watchlist': [200, { symbols: ['ITC'] }],
+  'GET /api/watchlist': [200, watchlists('ITC')],
   'GET /api/stocks/ITC/history?exchange=NSE': [200, { exchange: 'NSE', stock: itc, points: [] }],
   'GET /api/holdings': [200, { holdings: [{ ...itc, quantity: 2, investedPaise: 100_000 }] }],
 };

@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf, watchlists } from './helpers/openApp.jsx';
 import { sendPrices } from './helpers/fakeSocket.js';
 
 vi.mock('../src/components/StockChart.jsx', () => ({
@@ -13,7 +13,7 @@ const history = (exchange, pricePaise) => [200, { exchange, stock: itc, points: 
 const base = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks: [itc] }],
-  'GET /api/watchlist': [200, { symbols: ['ITC'] }],
+  'GET /api/watchlist': [200, watchlists('ITC')],
   'GET /api/holdings': [200, { holdings: [{ ...itc, quantity: 4, investedPaise: 200_000 }] }],
   'GET /api/stocks/ITC/history?exchange=NSE': history('NSE', 50_000),
   'GET /api/stocks/ITC/history?exchange=BSE': history('BSE', 50_100),

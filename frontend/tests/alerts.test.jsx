@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { send, sendPrices } from './helpers/fakeSocket.js';
-import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf, watchlists } from './helpers/openApp.jsx';
 
 vi.mock('../src/components/StockChart.jsx', () => ({ StockChart: () => null })); // needs a canvas
 
@@ -12,7 +12,7 @@ const reached = { ...alert, reachedAt: '2027-01-01T10:00:00.000Z', reachedPaise:
 const base = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks: [itc] }],
-  'GET /api/watchlist': [200, { symbols: [] }],
+  'GET /api/watchlist': [200, watchlists()],
   'GET /api/stocks/ITC/history?exchange=NSE': [200, { exchange: 'NSE', stock: itc, points: [] }],
   'GET /api/holdings': [200, { holdings: [] }],
   'GET /api/alerts': [200, { watching: [alert], reached: [] }],

@@ -32,14 +32,15 @@ export function Dashboard() {
   const stocks = market.stocks.map((stock) => withLivePrice({ ...stock, exchange }));
   const holdings = (account.data?.holdings ?? []).map((holding) => withLivePrice(holding));
 
-  // The watchlist holds symbols, so look up the stock for each one.
-  const watchedStocks = market.watched
-    .map((item) => stocks.find((stock) => stock.symbol === item))
-    .filter(Boolean);
+  // The watchlists hold symbols, so look up the stock for each one.
+  const lists = market.lists.map((list) => ({
+    ...list,
+    stocks: list.symbols.map((item) => stocks.find((stock) => stock.symbol === item)).filter(Boolean),
+  }));
 
   // Until the user chooses a stock, show the first one.
-  const chosen = stocks.find((stock) => stock.symbol === symbol) ?? watchedStocks[0] ?? stocks[0];
-  const isWatched = market.watched.includes(chosen?.symbol);
+  const firstWatched = lists.find((list) => list.stocks.length > 0)?.stocks[0];
+  const chosen = stocks.find((stock) => stock.symbol === symbol) ?? firstWatched ?? stocks[0];
 
   function choose(newSymbol) {
     setSymbol(newSymbol);
@@ -62,11 +63,6 @@ export function Dashboard() {
 
       <PageCard>
         <ExchangeBar exchange={exchange} onChange={setExchange} />
-        {market.error && (
-          <p role="alert" className="m-4 rounded-lg bg-down-soft px-4 py-3 text-down">
-            {market.error}
-          </p>
-        )}
         <LoadStatus status={market.status} what="stocks" onRetry={market.reload} />
 
         {market.status === 'ready' && chosen && (
@@ -74,18 +70,17 @@ export function Dashboard() {
             <div ref={panel} className="min-w-0 lg:order-last">
               <StockPanel
                 stock={chosen}
-                isWatched={isWatched}
-                busy={market.saving.includes(chosen.symbol)}
-                onToggleWatch={() => (isWatched ? market.unwatch : market.watch)(chosen.symbol)}
+                market={market}
                 onBuy={() => setOrder({ stock: chosen, side: 'BUY' })}
               />
             </div>
             <div className="flex flex-col border-t border-line lg:h-[33rem] lg:border-t-0 lg:border-r">
               <StockPicker
                 stocks={stocks}
-                watchedStocks={watchedStocks}
+                lists={lists}
                 chosen={chosen.symbol}
                 onChoose={choose}
+                onRename={market.rename}
               />
             </div>
           </div>

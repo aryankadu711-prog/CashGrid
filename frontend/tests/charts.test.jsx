@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf, watchlists } from './helpers/openApp.jsx';
 
 // The chart draws on a canvas, which these tests don't have. This one writes down its settings.
 vi.mock('../src/components/StockChart.jsx', () => ({
@@ -23,7 +23,7 @@ const candles = Array.from({ length: 300 }, (_, i) => ({
 const base = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks: [itc] }],
-  'GET /api/watchlist': [200, { symbols: ['ITC'] }],
+  'GET /api/watchlist': [200, watchlists('ITC')],
   'GET /api/holdings': [200, { holdings: [] }],
   'GET /api/stocks/ITC/history?exchange=NSE': [
     200,

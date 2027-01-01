@@ -23,9 +23,14 @@ export const pricesOf = (pricePaise, previousClosePaise) => ({
   BSE: { pricePaise: pricePaise + 100, previousClosePaise: previousClosePaise + 100 },
 });
 
+// The five watchlists, as the server sends them, with these symbols in the first one.
+export const watchlists = (...symbols) => ({
+  lists: [1, 2, 3, 4, 5].map((number) => ({ number, name: `List ${number}`, symbols: number === 1 ? symbols : [] })),
+});
+
 export const emptyMarket = {
   'GET /api/stocks': [200, { stocks: [] }],
-  'GET /api/watchlist': [200, { symbols: [] }],
+  'GET /api/watchlist': [200, watchlists()],
   'GET /api/holdings': [200, { holdings: [] }],
 };
 
