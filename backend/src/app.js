@@ -8,6 +8,7 @@ import { serveFrontend } from './middlewares/serveFrontend.middleware.js';
 import { accountRouter } from './routes/account.routes.js';
 import { analyticsRouter } from './routes/analytics.routes.js';
 import { authRouter } from './routes/auth.routes.js';
+import { chatRouter } from './routes/chat.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { holdingRouter, orderRouter } from './routes/order.routes.js';
 import { priceAlertRouter } from './routes/priceAlert.routes.js';
@@ -31,6 +32,7 @@ app.use('/api/holdings', holdingRouter);
 app.use('/api/alerts', priceAlertRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/account', accountRouter);
+app.use('/api/chat', chatRouter);
 app.use('/api', notFound); // an unknown /api address gets JSON, not a web page
 
 if (env.isProduction) {
