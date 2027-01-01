@@ -34,11 +34,25 @@ export const emptyMarket = {
   'GET /api/holdings': [200, { holdings: [] }],
 };
 
+// What the server says about the plan of somebody without Pro.
+export const freePlan = {
+  isPro: false,
+  proUntil: null,
+  canTry: true,
+  canPay: true,
+  subscription: null,
+  plans: [{ cycle: 'MONTHLY', pricePaise: 19_900 }, { cycle: 'YEARLY', pricePaise: 199_900 }],
+};
+
 // What a new user gets, unless a test says otherwise.
 const nothingYet = {
   'GET /api/orders/waiting': [200, { waiting: [], finished: [] }],
   'GET /api/alerts': [200, { watching: [], reached: [] }],
+  'GET /api/pro': [200, freePlan],
 };
+
+// An answer can be a function, for an answer that changes during the test.
+const readAnswer = (answer) => (typeof answer === 'function' ? answer() : answer);
 
 afterEach(() => {
   cleanup();
@@ -51,7 +65,7 @@ afterEach(() => {
 // answers maps 'METHOD /path' to [status, body].
 export function openApp(url, answers) {
   vi.stubGlobal('fetch', async (path, { method }) => {
-    const [status, body] = { ...nothingYet, ...answers }[`${method} ${path}`];
+    const [status, body] = readAnswer({ ...nothingYet, ...answers }[`${method} ${path}`]);
     return new Response(body && JSON.stringify(body), { status });
   });
   render(

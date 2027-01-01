@@ -1,20 +1,31 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
+import { ProBadge } from './ProBadge.jsx';
+
+const LAKH = 1_00_000 * 100; // in paise
+// The cash to choose from. The server checks Pro too.
+const amounts = [
+  { cashPaise: LAKH, label: '₹1,00,000' },
+  { cashPaise: 10 * LAKH, label: '₹10,00,000', needsPro: true },
+  { cashPaise: 50 * LAKH, label: '₹50,00,000', needsPro: true },
+];
 
 // Empties the account after asking once more. onDone runs when the account is empty.
 export function StartAgain({ onDone }) {
-  const { updateUser, sessionExpired } = useAuth();
+  const { user: member, updateUser, sessionExpired } = useAuth();
   const dialog = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [cashPaise, setCashPaise] = useState(LAKH);
 
   async function handleConfirm() {
     setBusy(true);
     setError('');
     try {
-      const { user } = await api('/account/start-again', { method: 'POST' });
+      const { user } = await api('/account/start-again', { method: 'POST', body: { cashPaise } });
       updateUser(user);
       dialog.current.close();
       setDone(true);
@@ -30,10 +41,33 @@ export function StartAgain({ onDone }) {
   return (
     <div>
       <p className="max-w-xl text-muted">
-        This deletes all your stocks, orders, waiting orders and badges, and gives you ₹1,00,000 of virtual cash
-        again. Your watchlists and alerts stay. Download your tradebook first if you want to keep your orders.
+        This deletes all your stocks, orders, waiting orders and badges, and gives you fresh virtual
+        cash. Your watchlists and alerts stay. Download your tradebook first if you want to keep your orders.
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-4">
+      <fieldset className="mt-4">
+        <legend className="text-sm text-muted">Start with</legend>
+        <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+          {amounts.map(({ cashPaise: amount, label, needsPro }) => (
+            <label key={label} className="flex items-center gap-2 has-disabled:text-muted">
+              <input
+                type="radio"
+                name="cash"
+                checked={cashPaise === amount}
+                disabled={needsPro && !member.isPro}
+                onChange={() => setCashPaise(amount)}
+                className="size-4 accent-link"
+              />
+              {label} {needsPro && <ProBadge />}
+            </label>
+          ))}
+        </div>
+        {!member.isPro && (
+          <Link to="/pro" className="mt-2 inline-block text-sm font-medium text-link underline">
+            Get the larger amounts with Pro
+          </Link>
+        )}
+      </fieldset>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
         <button
           type="button"
           onClick={() => dialog.current.showModal()}

@@ -31,6 +31,11 @@ const questions = [
       'Harshad is a chatbot, in the corner of every page once you log in. Ask about a price on any day, your own trades, or how something works. Harshad is a program that looks things up in CashGrid, not a person, and gives no advice on what to buy.',
   },
   {
+    question: 'Does CashGrid Pro cost real money?',
+    answer:
+      'No. Payments run in Razorpay’s test mode, so please use a test card and never your real one. You type the card in Razorpay’s own window, and CashGrid never sees it. You can cancel at any time on the Pro page, and the free week ends by itself.',
+  },
+  {
     question: 'Why did my waiting order fail?',
     answer:
       'CashGrid does not set your cash or shares aside. If you no longer have enough of them when the price gets there, the order fails and the Orders page says why.',

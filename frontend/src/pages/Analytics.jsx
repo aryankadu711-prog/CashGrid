@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { PageCard, PageTop } from '../components/Page.jsx';
+import { ProReport } from '../components/ProReport.jsx';
 import { SalesReview } from '../components/SalesReview.jsx';
 import { ValueChart } from '../components/ValueChart.jsx';
 import { useApi } from '../hooks/useApi.js';
@@ -67,6 +68,8 @@ function Results({ data }) {
       <PageCard>
         <SalesReview sales={sales} />
       </PageCard>
+
+      <ProReport />
     </>
   );
 }

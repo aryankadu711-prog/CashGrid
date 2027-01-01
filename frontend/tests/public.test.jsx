@@ -8,7 +8,7 @@ const visitor = { 'GET /api/auth/me': [401, { error: 'Please log in' }] };
 it.each([
   ['/', 'Learn to trade without risking real money', 'CashGrid'],
   ['/about', 'A safe place to learn how trading works', 'About | CashGrid'],
-  ['/pricing', 'CashGrid is free', 'Pricing | CashGrid'],
+  ['/pricing', 'Free to learn, Pro to go deeper', 'Pricing | CashGrid'],
   ['/support', 'Support', 'Support | CashGrid'],
   ['/nope', 'Page not found', 'Page not found | CashGrid'],
 ])('shows %s to a visitor', async (url, heading, title) => {

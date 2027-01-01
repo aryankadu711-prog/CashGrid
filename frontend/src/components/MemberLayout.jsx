@@ -9,8 +9,24 @@ import { LiveStatus } from './LiveStatus.jsx';
 import { Logo } from './Logo.jsx';
 import { MainNav } from './MainNav.jsx';
 import { Messages } from './Messages.jsx';
+import { ProBadge } from './ProBadge.jsx';
 import { SkipLink } from './SkipLink.jsx';
 import { ThemeSwitch } from './ThemeSwitch.jsx';
+
+// The way to the Pro page, in the sidebar. On phones it is on the Account page.
+function ProLink() {
+  return (
+    <NavLink
+      to="/pro"
+      className="mt-1 hidden items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-gold -outline-offset-2 outline-link hover:bg-soft aria-[current=page]:bg-picked lg:flex"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round">
+        <path d="M12 3l2.6 5.6 6 .7-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.7z" />
+      </svg>
+      CashGrid Pro
+    </NavLink>
+  );
+}
 
 // The frame around every logged-in page. <Outlet /> is where the page appears.
 export function MemberLayout() {
@@ -41,6 +57,7 @@ export function MemberLayout() {
           </div>
           <MainNav />
           <AlertsLink />
+          <ProLink />
           {/* An auto margin takes up the free space, so it pushes these to the bottom of the sidebar. */}
           <div className="flex items-center gap-3 sm:gap-4 lg:mt-auto lg:flex-wrap lg:justify-between lg:gap-y-5 lg:px-3">
             {/* Phones show only the circle. The name still tells screen readers what the link is. */}
@@ -52,7 +69,9 @@ export function MemberLayout() {
               <Avatar name={user.name} className="size-9 text-sm" />
               <span className="hidden min-w-0 lg:block">
                 <span className="block truncate font-medium">{user.name}</span>
-                <span className="block text-sm text-muted">Account</span>
+                <span className="flex items-center gap-2 text-sm text-muted">
+                  Account {user.isPro && <ProBadge />}
+                </span>
               </span>
             </NavLink>
             <button

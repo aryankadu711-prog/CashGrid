@@ -15,6 +15,7 @@ import { Markets } from './pages/Markets.jsx';
 import { NotFound } from './pages/NotFound.jsx';
 import { Orders } from './pages/Orders.jsx';
 import { Portfolio } from './pages/Portfolio.jsx';
+import { Pro } from './pages/Pro.jsx';
 import { Pricing } from './pages/Pricing.jsx';
 import { SignUp } from './pages/SignUp.jsx';
 import { Support } from './pages/Support.jsx';
@@ -66,6 +67,7 @@ export function App() {
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/alerts" element={<Alerts />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/pro" element={<Pro />} />
           <Route path="/account" element={<Account />} />
         </Route>
       </Route>

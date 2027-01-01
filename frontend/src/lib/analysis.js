@@ -17,6 +17,32 @@ export function movingAverage(candles, count) {
   return result;
 }
 
+// Price bands: the 20-day average, and two lines around it. The distance grows when the price jumps
+// around more (2 standard deviations). Prices mostly stay between the lines.
+export function priceBands(candles, count = 20) {
+  return movingAverage(candles, count).map(({ time, value }, i) => {
+    const closes = candles.slice(i, i + count).map((candle) => candle.close);
+    const distance = 2 * Math.sqrt(average(closes.map((close) => (close - value) ** 2)));
+    return { time, upper: value + distance, middle: value, lower: value - distance };
+  });
+}
+
+// RSI, the relative strength index: 100 when every recent day rose, and 0 when every day fell.
+// This is Wilder's version, in which older days count less and less.
+export function relativeStrength(candles, count = 14) {
+  const result = [];
+  let gain = 0;
+  let loss = 0;
+  for (let i = 1; i < candles.length; i += 1) {
+    const change = candles[i].close - candles[i - 1].close;
+    const weight = Math.min(i, count); // the first days are a plain average
+    gain += (Math.max(change, 0) - gain) / weight;
+    loss += (Math.max(-change, 0) - loss) / weight;
+    if (i >= count) result.push({ time: candles[i].time, value: gain + loss === 0 ? 50 : (100 * gain) / (gain + loss) });
+  }
+  return result;
+}
+
 // Adds the live price to today's candle, or starts one if today has none yet.
 export function withLiveCandle(candles, pricePaise, now = Date.now()) {
   const today = indianDay.format(now);

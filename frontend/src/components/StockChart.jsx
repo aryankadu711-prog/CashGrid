@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
-import { AreaSeries, CandlestickSeries, createChart, LineSeries } from 'lightweight-charts';
+import { AreaSeries, CandlestickSeries, createChart, LineSeries, LineStyle } from 'lightweight-charts';
 import { useTheme } from '../context/ThemeContext.jsx';
-import { movingAverage, withLiveCandle } from '../lib/analysis.js';
+import { movingAverage, priceBands, relativeStrength, withLiveCandle } from '../lib/analysis.js';
 import { toCandles } from '../lib/candles.js';
 import { formatPaise } from '../lib/money.js';
 import { lastMonths, ranges } from '../lib/ranges.js';
@@ -21,11 +21,11 @@ const getOptions = (isDaily) => ({
     textColor: cssColor('muted'),
     fontFamily: 'system-ui, sans-serif',
     background: { color: 'transparent' },
+    panes: { separatorColor: cssColor('line'), enableResize: false },
   },
   grid: { vertLines: { visible: false }, horzLines: { color: cssColor('line') } },
   rightPriceScale: { borderVisible: false },
   localization: {
-    priceFormatter: formatPaise,
     // The library shows UTC by default. This shows the time where the user is.
     ...(!isDaily && { timeFormatter: showDayAndTime }),
   },
@@ -43,6 +43,14 @@ const getOptions = (isDaily) => ({
   handleScroll: { mouseWheel: false, vertTouchDrag: false },
   handleScale: { mouseWheel: false },
 });
+
+// Each line says how to write its own numbers, because RSI is not an amount of money.
+const inRupees = { type: 'custom', minMove: 1, formatter: formatPaise };
+const asNumber = { type: 'custom', minMove: 1, formatter: (value) => String(Math.round(value)) };
+const RSI_HEIGHT = 90; // pixels
+
+// A thin line on top of the prices. The price labels at the side stay for the price itself.
+const thinLine = (color, options) => ({ color: cssColor(color), lineWidth: 2, priceLineVisible: false, lastValueVisible: false, priceFormat: inRupees, ...options });
 
 // The two ways to draw the prices. minutes is how much time one step covers on the 1D chart.
 const kinds = {
@@ -84,8 +92,9 @@ function zoomBy(chart, factor) {
 // days: one candle a day, oldest first, for the longer ranges.
 // range: a name from lib/ranges.js. kind: 'line' or 'candles'.
 // pricePaise: the newest live price. showAverage: draws the 50-day average too.
+// showBands and showRsi: the two Pro tools, from lib/analysis.js.
 // ref: gives the parent zoomIn, zoomOut and reset, for its buttons.
-export function StockChart({ points, days, range, kind, pricePaise, showAverage, ref }) {
+export function StockChart({ points, days, range, kind, pricePaise, showAverage, showBands, showRsi, ref }) {
   const { theme } = useTheme();
   const box = useRef(null);
   const chart = useRef(null);
@@ -107,12 +116,26 @@ export function StockChart({ points, days, range, kind, pricePaise, showAverage,
     const steps = isDaily ? days : toCandles(prices.current, minutes * 60);
 
     chart.current = createChart(box.current, getOptions(isDaily));
-    series.current = chart.current.addSeries(type, getStyle());
+    series.current = chart.current.addSeries(type, { ...getStyle(), priceFormat: inRupees });
     series.current.setData(steps.map(toStep));
 
     if (isDaily && showAverage) {
-      const line = { color: cssColor('muted'), lineWidth: 2, priceLineVisible: false, lastValueVisible: false };
-      chart.current.addSeries(LineSeries, line).setData(movingAverage(days, 50));
+      chart.current.addSeries(LineSeries, thinLine('muted')).setData(movingAverage(days, 50));
+    }
+    if (isDaily && showBands) {
+      const bands = priceBands(days);
+      for (const name of ['upper', 'middle', 'lower']) {
+        const options = thinLine('gold', { lineWidth: 1, lineStyle: name === 'middle' ? LineStyle.Dashed : LineStyle.Solid });
+        chart.current.addSeries(LineSeries, options).setData(bands.map((band) => ({ time: band.time, value: band[name] })));
+      }
+    }
+    if (isDaily && showRsi) {
+      // RSI runs from 0 to 100, so it gets its own small chart below the prices.
+      const options = thinLine('gold', { priceFormat: asNumber, lastValueVisible: true });
+      const line = chart.current.addSeries(LineSeries, { ...options, autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) }, 1);
+      line.setData(relativeStrength(days));
+      for (const price of [30, 70]) line.createPriceLine({ price, color: cssColor('field'), lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true });
+      chart.current.panes()[1].setHeight(RSI_HEIGHT);
     }
 
     // All five years are loaded, so the user can drag back past the chosen range.
@@ -136,7 +159,7 @@ export function StockChart({ points, days, range, kind, pricePaise, showAverage,
       element.removeEventListener('wheel', handlePinch);
       chart.current.remove();
     };
-  }, [points, days, isDaily, months, kind, theme, showAverage]);
+  }, [points, days, isDaily, months, kind, theme, showAverage, showBands, showRsi]);
 
   // Each live price changes the last step of the chart, or starts a new one.
   useEffect(() => {
@@ -149,7 +172,7 @@ export function StockChart({ points, days, range, kind, pricePaise, showAverage,
       ? withLiveCandle(days, pricePaise)
       : toCandles(prices.current, minutes * 60);
     series.current.update(toStep(steps.at(-1)));
-  }, [points, days, isDaily, months, kind, theme, showAverage, pricePaise]);
+  }, [points, days, isDaily, months, kind, theme, showAverage, showBands, showRsi, pricePaise]);
 
   useImperativeHandle(ref, () => ({
     zoomIn: () => zoomBy(chart.current, 0.7),
