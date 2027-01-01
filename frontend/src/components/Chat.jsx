@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useHarshad } from '../context/ChatContext.jsx';
 import { useHarshadTips } from '../hooks/useHarshadTips.js';
 import { useSaved } from '../hooks/useSaved.js';
-import { talkTime } from '../lib/harshad.js';
+import { calls, talkTime } from '../lib/harshad.js';
 import { ChatWindow } from './ChatWindow.jsx';
 import { CloseIcon } from './CloseIcon.jsx';
 import { Harshad } from './Harshad.jsx';
@@ -81,12 +81,32 @@ export function Chat() {
       >
         <LivingHarshad popUp={popUp} />
         {!popUp && (
-          <span className="absolute -top-6 left-1/2 -translate-x-1/2 rounded-full bg-action px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-action-ink shadow-lg transition-transform group-hover:scale-110">
-            Ask me
-          </span>
+          <Call />
         )}
       </button>
     </div>
+  );
+}
+
+const callTime = 8_000; // milliseconds for each line
+
+// The line above his head. The button already has a name, so screen readers skip this.
+function Call() {
+  const [number, setNumber] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNumber((old) => (old + 1) % calls.length), callTime);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <span
+      key={number}
+      aria-hidden="true"
+      className="chat-item absolute right-0 bottom-full mb-1 rounded-full rounded-br-sm bg-action px-3 py-1 text-xs font-semibold whitespace-nowrap text-action-ink shadow-lg"
+    >
+      {calls[number]}
+    </span>
   );
 }
 

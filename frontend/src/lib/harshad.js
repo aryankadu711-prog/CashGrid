@@ -16,6 +16,9 @@ export function tipFor(path, symbol) {
   return tips[path] ?? null;
 }
 
+// The short lines above his head in the corner. They take turns.
+export const calls = ['Bolo, boss!', 'Got a doubt?', 'Let’s talk stocks!'];
+
 // Questions to start a chat with, which fit the page that is open.
 export function startQuestions(path, symbol) {
   if (symbol) return [`Tell me about ${symbol}`, `${symbol} price yesterday`, `How did ${symbol} do in the last year?`];
