@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext.jsx';
 import { movingAverage, priceBands, relativeStrength, withLiveCandle } from '../lib/analysis.js';
 import { toCandles } from '../lib/candles.js';
 import { formatPaise } from '../lib/money.js';
+import { isPhone } from '../lib/phone.js';
 import { lastMonths, ranges } from '../lib/ranges.js';
 
 const clock = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
@@ -20,10 +21,11 @@ const getOptions = (isDaily) => ({
   layout: {
     textColor: cssColor('muted'),
     fontFamily: 'system-ui, sans-serif',
+    ...(isPhone() && { fontSize: 11 }),
     background: { color: 'transparent' },
     panes: { separatorColor: cssColor('line'), enableResize: false },
   },
-  grid: { vertLines: { visible: false }, horzLines: { color: cssColor('line') } },
+  grid: { vertLines: { visible: false }, horzLines: { color: cssColor('line'), visible: !isPhone() } },
   rightPriceScale: { borderVisible: false },
   localization: {
     // The library shows UTC by default. This shows the time where the user is.
@@ -46,6 +48,9 @@ const getOptions = (isDaily) => ({
 
 // Each line says how to write its own numbers, because RSI is not an amount of money.
 const inRupees = { type: 'custom', minMove: 1, formatter: formatPaise };
+// On phones, whole rupees without the sign keep the numbers at the side narrow, so the line gets more room.
+const wholeRupees = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+const inShort = { type: 'custom', minMove: 100, formatter: (paise) => wholeRupees.format(paise / 100) };
 const asNumber = { type: 'custom', minMove: 1, formatter: (value) => String(Math.round(value)) };
 const RSI_HEIGHT = 90; // pixels
 
@@ -56,6 +61,7 @@ const thinLine = (color, options) => ({ color: cssColor(color), lineWidth: 2, pr
 const kinds = {
   line: {
     minutes: 1,
+    phoneMinutes: 15, // a whole day of single minutes is a blur on a small screen
     series: AreaSeries,
     getStyle: () => ({
       lineColor: cssColor('link'),
@@ -67,6 +73,7 @@ const kinds = {
   },
   candles: {
     minutes: 15,
+    phoneMinutes: 15,
     series: CandlestickSeries,
     getStyle: () => ({
       upColor: cssColor('up'),
@@ -78,6 +85,8 @@ const kinds = {
     toStep: (candle) => candle,
   },
 };
+
+const stepMinutes = (kind) => (isPhone() ? kinds[kind].phoneMinutes : kinds[kind].minutes);
 
 // Shows more or fewer steps around the middle of the chart. Below 1 zooms in, above 1 out.
 function zoomBy(chart, factor) {
@@ -112,11 +121,12 @@ export function StockChart({ points, days, range, kind, pricePaise, showAverage,
   // The chart library draws on its own, outside React. So create it when the component
   // appears or its settings change, and remove it when it is no longer needed.
   useEffect(() => {
-    const { minutes, series: type, getStyle, toStep } = kinds[kind];
+    const { series: type, getStyle, toStep } = kinds[kind];
+    const minutes = stepMinutes(kind);
     const steps = isDaily ? days : toCandles(prices.current, minutes * 60);
 
     chart.current = createChart(box.current, getOptions(isDaily));
-    series.current = chart.current.addSeries(type, { ...getStyle(), priceFormat: inRupees });
+    series.current = chart.current.addSeries(type, { ...getStyle(), priceFormat: isPhone() ? inShort : inRupees });
     series.current.setData(steps.map(toStep));
 
     if (isDaily && showAverage) {
@@ -163,7 +173,8 @@ export function StockChart({ points, days, range, kind, pricePaise, showAverage,
 
   // Each live price changes the last step of the chart, or starts a new one.
   useEffect(() => {
-    const { minutes, toStep } = kinds[kind];
+    const { toStep } = kinds[kind];
+    const minutes = stepMinutes(kind);
     const now = Math.floor(Date.now() / 1000);
     const time = Math.max(prices.current.at(-1)?.time ?? 0, now); // time can't go backwards
     prices.current.push({ time, pricePaise });
@@ -180,5 +191,5 @@ export function StockChart({ points, days, range, kind, pricePaise, showAverage,
     reset: () => showRange.current(),
   }));
 
-  return <div ref={box} aria-hidden="true" className="h-72 w-full sm:h-96" />;
+  return <div ref={box} aria-hidden="true" className="h-72 w-full max-sm:h-64 sm:h-96" />;
 }

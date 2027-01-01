@@ -32,8 +32,8 @@ export function Compare() {
   return (
     <>
       <PageTop>
-        <Link to="/markets" className="font-medium text-link underline outline-link">All markets</Link>
-        <h1 className="mt-4 text-5xl sm:text-6xl">Compare stocks</h1>
+        <Link to="/markets" className="font-medium text-link underline outline-link max-sm:hidden">All markets</Link>
+        <h1 className="mt-4 text-5xl max-sm:mt-0 sm:text-6xl">Compare stocks</h1>
         <p className="mt-2 text-muted">See which one grew more, whatever their prices are.</p>
       </PageTop>
       <PageCard>
@@ -80,18 +80,19 @@ function Comparison({ stocks }) {
     <>
       <ExchangeBar exchange={exchange} onChange={(name) => change({ exchange: name })} />
       <div className="p-4 sm:p-6">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 max-sm:gap-2.5 sm:grid-cols-3">
           {labels.map((label, place) => (
-            <div key={label}>
+            <div key={label} className="max-sm:flex max-sm:items-center max-sm:gap-3">
               <label htmlFor={`stock-${place}`} className="flex items-center gap-2 font-medium">
                 <span aria-hidden="true" className={`size-3 rounded-full ${dots[place]}`} />
-                {label}
+                {/* On phones only the dot shows. Screen readers still get the words. */}
+                <span className="max-sm:sr-only">{label}</span>
               </label>
               <select
                 id={`stock-${place}`}
                 value={chosen[place] ?? ''}
                 onChange={(event) => choose(place, event.target.value)}
-                className="mt-1.5 block w-full rounded-lg border border-field bg-card px-3 py-2.5 focus:outline-2 focus:outline-offset-1 focus:outline-link"
+                className="mt-1.5 block w-full max-sm:mt-0 max-sm:min-w-0 max-sm:flex-1 rounded-lg border border-field bg-card px-3 py-2.5 focus:outline-2 focus:outline-offset-1 focus:outline-link"
               >
                 {place === 2 && <option value="">None</option>}
                 {stocks.map(({ symbol, name }) => (
@@ -104,7 +105,7 @@ function Comparison({ stocks }) {
           ))}
         </div>
 
-        <div role="group" aria-label="Time range" className="mt-6 mb-4 flex gap-1.5">
+        <div role="group" aria-label="Time range" className="mt-6 mb-4 flex gap-1.5 max-sm:phone-tabs">
           {longRanges.map(({ name }) => (
             <PillButton key={name} pressed={range === name} onClick={() => setRange(name)}>{name}</PillButton>
           ))}
@@ -115,7 +116,7 @@ function Comparison({ stocks }) {
           <>
             <Winner lines={lines} range={range} nameOf={nameOf} />
             <Legend lines={lines} day={hovered} />
-            <div className="h-72 sm:h-96">
+            <div className="h-72 max-sm:-mx-4 max-sm:h-64 sm:h-96">
               <Suspense fallback={<LoadStatus status="loading" what="chart" />}>
                 <CompareChart lines={lines} range={range} onHover={setHovered} />
               </Suspense>
@@ -132,7 +133,7 @@ function Winner({ lines, range, nameOf }) {
   const [first, second] = [...lines].sort((a, b) => b.change - a.change);
   const points = ((first.change - second.change) * 100).toFixed(2);
   return (
-    <p className="text-lg">
+    <p className="text-lg max-sm:text-base">
       <b className="font-semibold">{nameOf(first.symbol)}</b> did best over {periodNames[range]}, {points} percentage
       points ahead of {nameOf(second.symbol)}.
     </p>
@@ -158,7 +159,7 @@ function Legend({ lines, day }) {
 }
 
 function Numbers({ lines, live, exchange, nameOf }) {
-  const cell = 'py-3 pl-4 text-right whitespace-nowrap';
+  const cell = 'py-3 pl-4 max-sm:pl-3 text-right whitespace-nowrap';
   return (
     // On a phone the table is wider than the screen, so it scrolls sideways by itself.
     <div role="region" aria-label="The numbers" tabIndex={0} className="mt-6 overflow-x-auto outline-link">
@@ -182,7 +183,7 @@ function Numbers({ lines, live, exchange, nameOf }) {
                   className="flex items-center gap-2 outline-link hover:underline"
                 >
                   <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${dots[i]}`} />
-                  {nameOf(symbol)}
+                  <span className="max-sm:max-w-24 max-sm:truncate">{nameOf(symbol)}</span>
                 </Link>
               </th>
               <td className={cell}>{formatPercent(change)}</td>

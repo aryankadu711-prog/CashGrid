@@ -14,7 +14,7 @@ export function ValueChart({ values }) {
   const days = useMemo(() => values.map(({ day, valuePaise }) => ({ time: day, close: valuePaise })), [values]);
 
   return (
-    <div className="h-72 sm:h-96">
+    <div className="h-72 max-sm:-mx-4 max-sm:h-64 sm:h-96">
       <Suspense fallback={<LoadStatus status="loading" what="chart" />}>
         <StockChart points={noPoints} days={days} range="5Y" kind="line" pricePaise={days.at(-1).close} />
       </Suspense>

@@ -21,9 +21,10 @@ export function ExchangeSwitch({ exchange, onChange }) {
 // The strip at the top of a card that chooses between the NSE and BSE sections.
 export function ExchangeBar({ exchange, onChange }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-6">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 max-sm:justify-between sm:px-6">
       <ExchangeSwitch exchange={exchange} onChange={onChange} />
-      <p className="text-sm text-muted">{names[exchange]}, with simulated prices</p>
+      <p className="text-sm text-muted max-sm:hidden">{names[exchange]}, with simulated prices</p>
+      <p className="text-sm text-muted sm:hidden">Simulated prices</p>
     </div>
   );
 }

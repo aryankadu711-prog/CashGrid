@@ -209,3 +209,17 @@ h1,
   0%, 60%, 100% { transform: none; }
   30% { transform: translateY(-4px); }
 }
+
+/* A row of time ranges on phones: equal parts from edge to edge, without a border around each. */
+@utility phone-tabs {
+  width: 100%;
+  gap: 0;
+  & > button {
+    flex: 1;
+    border-color: transparent;
+    padding-block: 0.375rem;
+  }
+  & > button[aria-pressed='false'] {
+    color: var(--color-muted);
+  }
+}

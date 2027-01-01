@@ -43,26 +43,26 @@ export function Portfolio() {
         <OrderDone order={done} />
         <h1 className="text-5xl sm:text-6xl">Portfolio</h1>
         {ownsStocks && (
-          <dl className="mt-6 flex flex-wrap items-end gap-x-12 gap-y-5 tabular-nums">
-            <div className="w-full">
+          <dl className="mt-6 flex flex-wrap items-end gap-x-12 gap-y-5 tabular-nums max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4">
+            <div className="w-full max-sm:col-span-2">
               <dt className="text-sm text-muted">Value of your stocks</dt>
               <dd className="mt-1 font-serif text-5xl leading-none sm:text-6xl">{formatPaise(total.value)}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Profit or loss</dt>
-              <dd className="mt-1 font-serif text-2xl leading-none sm:text-3xl">
+              <dd className="mt-1 font-serif text-2xl leading-none max-sm:text-xl sm:text-3xl">
                 <Gain amount={total.profit} share={total.profitShare} />
               </dd>
             </div>
-            <div>
+            <div className="max-sm:order-last max-sm:col-span-2">
               <dt className="text-sm text-muted">These stocks since yesterday</dt>
-              <dd className="mt-1 font-serif text-2xl leading-none sm:text-3xl">
+              <dd className="mt-1 font-serif text-2xl leading-none max-sm:text-xl sm:text-3xl">
                 <Gain amount={total.sinceYesterday} share={total.sinceYesterdayShare} />
               </dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Invested</dt>
-              <dd className="mt-1 font-serif text-2xl leading-none sm:text-3xl">{formatPaise(total.invested)}</dd>
+              <dd className="mt-1 font-serif text-2xl leading-none max-sm:text-xl sm:text-3xl">{formatPaise(total.invested)}</dd>
             </div>
           </dl>
         )}
