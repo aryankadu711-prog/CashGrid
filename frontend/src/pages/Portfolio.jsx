@@ -8,6 +8,7 @@ import { PageCard, PageTop } from '../components/Page.jsx';
 import { SectorSplit } from '../components/SectorSplit.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useOrderUpdates } from '../hooks/useOrderUpdates.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatChange, formatPaise, formatPercent } from '../lib/money.js';
 import { describeSpread, summarise } from '../lib/portfolio.js';
@@ -25,6 +26,7 @@ function Gain({ amount, share }) {
 export function Portfolio() {
   usePageTitle('Portfolio');
   const { status, data, refresh, reload } = useApi('/holdings');
+  useOrderUpdates(refresh);
   const [order, setOrder] = useState(null);
   const [done, setDone] = useState(null);
 

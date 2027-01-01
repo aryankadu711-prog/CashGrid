@@ -9,6 +9,7 @@ import { SettingsForm } from '../components/SettingsForm.jsx';
 import { StartAgain } from '../components/StartAgain.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useOrderUpdates } from '../hooks/useOrderUpdates.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { api } from '../lib/api.js';
 
@@ -59,6 +60,8 @@ export function Account() {
   const { user, logOut, updateUser } = useAuth();
   const { status, data, refresh, reload } = useApi('/account');
   const holdings = useApi('/holdings');
+  useOrderUpdates(refresh);
+  useOrderUpdates(holdings.refresh);
   const [error, setError] = useState('');
 
   async function saveName(form) {

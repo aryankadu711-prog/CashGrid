@@ -1,7 +1,9 @@
 import { Link } from 'react-router';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { PageCard, PageTop } from '../components/Page.jsx';
+import { WaitingOrders } from '../components/WaitingOrders.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useOrderUpdates } from '../hooks/useOrderUpdates.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatPaise } from '../lib/money.js';
 
@@ -9,7 +11,8 @@ const dateTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeSty
 
 export function Orders() {
   usePageTitle('Orders');
-  const { status, data, reload } = useApi('/orders');
+  const { status, data, refresh, reload } = useApi('/orders');
+  useOrderUpdates(refresh);
   const orders = data?.orders ?? [];
 
   return (
@@ -18,7 +21,14 @@ export function Orders() {
         <h1 className="text-5xl sm:text-6xl">Orders</h1>
       </PageTop>
 
+      <div className="mb-4">
+        <PageCard>
+          <WaitingOrders />
+        </PageCard>
+      </div>
+
       <PageCard>
+        <h2 className="px-4 pt-5 font-medium sm:px-6">What you bought and sold</h2>
         <LoadStatus status={status} what="orders" onRetry={reload} />
 
         {status === 'ready' && orders.length === 0 && (

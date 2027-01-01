@@ -6,6 +6,7 @@ import { Avatar } from './Avatar.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
 import { Logo } from './Logo.jsx';
 import { MainNav } from './MainNav.jsx';
+import { OrderMessages } from './OrderMessages.jsx';
 import { SkipLink } from './SkipLink.jsx';
 import { ThemeSwitch } from './ThemeSwitch.jsx';
 
@@ -29,6 +30,7 @@ export function MemberLayout() {
           On computers, lg:pl-60 leaves room for the sidebar, which is lg:w-60 wide. */}
       <div className="min-h-screen pb-20 lg:pb-6 lg:pl-60">
         <SkipLink />
+        <OrderMessages />
 
         {/* One header with two shapes: a bar at the top on phones, a sidebar on computers. */}
         <header className="flex items-center gap-5 px-4 pt-5 sm:px-8 lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:flex-col lg:items-stretch lg:gap-0 lg:border-r lg:border-line lg:px-4 lg:py-7">
