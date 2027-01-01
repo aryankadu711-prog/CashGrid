@@ -16,6 +16,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **NSE and BSE:** a section for each exchange, with its own simulated prices. Shares bought on one can be sold on the other.
 - **Trading:** buy and sell, with profit or loss and order history.
 - **Orders at your price:** limit, stop-loss and target orders wait on the server and go through when the price gets there.
+- **Price alerts:** a message when a stock reaches the price you chose, and a count on the bell if you were away.
 - **Portfolio:** your best and worst stocks, and how your money is split between sectors.
 - **Analytics:** your total value day by day, and how your sales turned out.
 - **Account:** badges to win, a download of all your orders, and a fresh start whenever you want one.
@@ -140,6 +141,9 @@ All addresses start with `/api`. Everything except health, sign up, login and lo
 | `GET /orders/waiting`, `POST /orders/waiting` | List orders that wait for a price, or add one |
 | `DELETE /orders/waiting/:id` | Cancel a waiting order |
 | `GET /holdings` | The stocks the user owns |
+| `GET /alerts`, `POST /alerts` | List price alerts, or add one |
+| `POST /alerts/seen` | Mark the alerts that went off as seen |
+| `DELETE /alerts/:id` | Delete an alert |
 | `GET /analytics` | The user's total value over time and the profit of each sale |
 | `GET /account`, `PATCH /account` | Badges and member details, or a new name |
 | `POST /account/password` | Change the password, which logs out all other devices |

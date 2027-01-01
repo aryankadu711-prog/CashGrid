@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { PricesProvider } from '../context/PricesContext.jsx';
+import { AlertsLink } from './AlertsLink.jsx';
 import { Avatar } from './Avatar.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
 import { Logo } from './Logo.jsx';
 import { MainNav } from './MainNav.jsx';
-import { OrderMessages } from './OrderMessages.jsx';
+import { Messages } from './Messages.jsx';
 import { SkipLink } from './SkipLink.jsx';
 import { ThemeSwitch } from './ThemeSwitch.jsx';
 
@@ -30,16 +31,17 @@ export function MemberLayout() {
           On computers, lg:pl-60 leaves room for the sidebar, which is lg:w-60 wide. */}
       <div className="min-h-screen pb-20 lg:pb-6 lg:pl-60">
         <SkipLink />
-        <OrderMessages />
+        <Messages />
 
         {/* One header with two shapes: a bar at the top on phones, a sidebar on computers. */}
-        <header className="flex items-center gap-5 px-4 pt-5 sm:px-8 lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:flex-col lg:items-stretch lg:gap-0 lg:border-r lg:border-line lg:px-4 lg:py-7">
+        <header className="flex items-center gap-3 px-4 sm:gap-5 pt-5 sm:px-8 lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:flex-col lg:items-stretch lg:gap-0 lg:border-r lg:border-line lg:px-4 lg:py-7">
           <div className="lg:px-3">
             <Logo />
           </div>
           <MainNav />
-          {/* An auto margin takes up the free space, so it pushes these to the end. */}
-          <div className="ml-auto flex items-center gap-4 lg:mt-auto lg:ml-0 lg:flex-wrap lg:justify-between lg:gap-y-5 lg:px-3">
+          <AlertsLink />
+          {/* An auto margin takes up the free space, so it pushes these to the bottom of the sidebar. */}
+          <div className="flex items-center gap-3 sm:gap-4 lg:mt-auto lg:flex-wrap lg:justify-between lg:gap-y-5 lg:px-3">
             {/* Phones show only the circle. The name still tells screen readers what the link is. */}
             <NavLink
               to="/account"

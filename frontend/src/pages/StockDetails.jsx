@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { AlertButton } from '../components/AlertButton.jsx';
 import { ChartPanel } from '../components/ChartPanel.jsx';
 import { ExchangeBar } from '../components/ExchangeSwitch.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
@@ -63,13 +64,16 @@ function Details({ symbol }) {
               {formatChange(change)} ({formatPercent(change / stock.previousClosePaise)}) since yesterday
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setOrder({ stock, side: 'BUY' })}
-            className="rounded-lg bg-action px-8 py-3 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90"
-          >
-            Buy
-          </button>
+          <div className="flex gap-2">
+            <AlertButton stock={stock} />
+            <button
+              type="button"
+              onClick={() => setOrder({ stock, side: 'BUY' })}
+              className="rounded-lg bg-action px-8 py-3 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90"
+            >
+              Buy
+            </button>
+          </div>
         </div>
       </PageTop>
 

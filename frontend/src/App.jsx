@@ -5,6 +5,7 @@ import { PublicLayout } from './components/PublicLayout.jsx';
 import { MembersOnly, VisitorsOnly } from './components/RouteGuards.jsx';
 import { About } from './pages/About.jsx';
 import { Account } from './pages/Account.jsx';
+import { Alerts } from './pages/Alerts.jsx';
 import { Analytics } from './pages/Analytics.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Home } from './pages/Home.jsx';
@@ -61,6 +62,7 @@ export function App() {
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/holdings" element={<Navigate to="/portfolio" replace />} />
           <Route path="/analytics" element={<Analytics />} />
+          <Route path="/alerts" element={<Alerts />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/account" element={<Account />} />
         </Route>

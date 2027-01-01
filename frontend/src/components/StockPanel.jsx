@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { useStockPrices } from '../hooks/useStockPrices.js';
 import { formatPaise } from '../lib/money.js';
+import { AlertButton } from './AlertButton.jsx';
 import { Change } from './Change.jsx';
 import { ChartPanel } from './ChartPanel.jsx';
 
@@ -44,6 +45,7 @@ export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
               <path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z" />
             </svg>
           </button>
+          <AlertButton stock={stock} />
           <button
             type="button"
             onClick={onBuy}

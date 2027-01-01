@@ -10,13 +10,14 @@ import { requireAuth } from '../middlewares/auth.middleware.js';
 import { validateBody } from '../middlewares/validate.middleware.js';
 import { EXCHANGES } from '../services/exchange.service.js';
 
-const price = z
+// A price in paise.
+export const priceSchema = z
   .number('Enter a price')
   .int('Use at most 2 decimals')
   .min(1, 'Enter a price above 0')
   .max(1_00_00_00_000, 'Enter a lower price'); // ₹1 crore in paise
 
-const orderSchema = z.object({
+export const orderSchema = z.object({
   symbol: z.string('Choose a stock').trim().toUpperCase().min(1, 'Choose a stock'),
   exchange: z.enum(EXCHANGES, 'Choose NSE or BSE'),
   side: z.enum(['BUY', 'SELL'], 'Choose buy or sell'),
@@ -26,13 +27,13 @@ const orderSchema = z.object({
     .min(1, 'Enter 1 or more')
     .max(100_000, 'Enter 1,00,000 or fewer'),
   // Only for buying: sell by itself at these prices later.
-  stopPaise: price.optional(),
-  targetPaise: price.optional(),
+  stopPaise: priceSchema.optional(),
+  targetPaise: priceSchema.optional(),
 });
 
 const waitingOrderSchema = orderSchema.extend({
   kind: z.enum(['LIMIT', 'STOP'], 'Choose limit or stop-loss'),
-  pricePaise: price,
+  pricePaise: priceSchema,
 });
 
 export const orderRouter = Router();
