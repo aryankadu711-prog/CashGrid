@@ -65,6 +65,15 @@ it('shows a problem, keeps the conversation when closed, and gives the keyboard 
   expect(screen.getByText('That was a lot of questions!')).toBeTruthy();
 });
 
+it('says hi again after each login', async () => {
+  sessionStorage.setItem('harshad-said-hi', 'yes');
+  openApp('/login', { ...answers, 'GET /api/auth/me': [401, { error: 'Please log in' }], 'POST /api/auth/login': [200, { user: asha }] });
+  await userEvent.type(await screen.findByLabelText('Email'), 'asha@example.com');
+  await userEvent.type(screen.getByLabelText('Password'), 'correct horse');
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+  expect(await screen.findByText('Hi Asha, I’m Harshad!')).toBeTruthy();
+});
+
 it('pops up with a tip on a new page, and stays away when asked', async () => {
   sessionStorage.setItem('harshad-said-hi', 'yes');
   openApp('/orders', answers);

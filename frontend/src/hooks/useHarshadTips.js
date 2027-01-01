@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import { tipFor } from '../lib/harshad.js';
+import { greetedKey, tipFor, tipsKey } from '../lib/harshad.js';
 
-const greetedKey = 'harshad-said-hi';
-const tipsKey = 'harshad-tips';
 const staysFor = 14_000; // milliseconds
 const comesAfter = 2_500; // so that the page is seen first
 const quietFor = 45_000; // between two visits of his
 
-// Decides when Harshad pops up: a hello once, and then a tip for each new page, until the browser tab is closed.
+// Decides when Harshad pops up: a hello after each login, and then one tip for each new page.
 // Gives what he says now, or null, and a function that sends him away.
 export function useHarshadTips({ firstName, pathname, symbol, isOff, isOpen }) {
   const [popUp, setPopUp] = useState(() =>

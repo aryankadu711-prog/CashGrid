@@ -1,3 +1,13 @@
+// What he already said, kept until the browser tab is closed or somebody logs in again.
+export const greetedKey = 'harshad-said-hi';
+export const tipsKey = 'harshad-tips';
+
+// Call this after a login, so that he comes to say hi.
+export function greetAgain() {
+  sessionStorage.removeItem(greetedKey);
+  sessionStorage.removeItem(tipsKey);
+}
+
 // What Harshad says by himself. Each page has one tip, and a question that shows more.
 // To add a page, add a line here.
 const tips = {
