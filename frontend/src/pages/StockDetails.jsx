@@ -80,7 +80,15 @@ function Details({ symbol }) {
       <PageCard>
         <ExchangeBar exchange={exchange} onChange={setExchange} />
         <section aria-labelledby="chart-heading" className="p-4 sm:p-6">
-          <h2 id="chart-heading" className="mb-4 text-xl font-semibold">Price history</h2>
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h2 id="chart-heading" className="text-xl font-semibold">Price history</h2>
+            <Link
+              to={`/compare?stocks=${encodeURIComponent(stock.symbol)}&exchange=${exchange}`}
+              className="font-medium text-link underline outline-link"
+            >
+              Compare with another stock
+            </Link>
+          </div>
           <ChartPanel minutes={minutes} daily={daily} pricePaise={stock.pricePaise} />
           {/* The last day as text, also for people who can't see the chart. */}
           <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">

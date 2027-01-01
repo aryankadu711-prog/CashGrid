@@ -21,6 +21,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **Analytics:** your total value day by day, and how your sales turned out.
 - **Account:** badges to win, a download of all your orders, and a fresh start whenever you want one.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
+- **Compare:** two or three stocks on one chart, as growth over a month to five years.
 - **Stocks:** search, five watchlists you can name, and a line or candle price chart for each stock.
 
 ## How it works
@@ -137,7 +138,7 @@ All addresses start with `/api`. Everything except health, sign up, login and lo
 | `GET /stocks/:symbol/history?exchange=NSE` | One stock with its past prices |
 | `GET /watchlist` | The user's five watchlists with their names and symbols |
 | `PATCH /watchlist/:number` | Rename a watchlist, where number is 1 to 5 |
-| `PUT /watchlist/:number/:symbol`, `DELETE /watchlist/:number/:symbol` | Add or remove a stock |
+| `PUT /watchlist/:number/:symbol`, `DELETE /watchlist/:number/:symbol` | Add or remove a stock, where number can also be `all` |
 | `GET /orders`, `POST /orders` | List orders, or buy and sell, with an optional stop-loss and target |
 | `GET /orders/waiting`, `POST /orders/waiting` | List orders that wait for a price, or add one |
 | `DELETE /orders/waiting/:id` | Cancel a waiting order |
