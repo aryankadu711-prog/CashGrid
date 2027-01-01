@@ -16,6 +16,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **NSE and BSE:** a section for each exchange, with its own simulated prices. Shares bought on one can be sold on the other.
 - **Trading:** buy and sell, with profit or loss and order history.
 - **Portfolio:** your best and worst stocks, and how your money is split between sectors.
+- **Analytics:** your total value day by day, and how your sales turned out.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
 - **Stocks:** search, a personal watchlist, and a line or candle price chart for each stock.
 
@@ -135,6 +136,7 @@ All addresses start with `/api`. Everything except health, sign up, login and lo
 | `PUT /watchlist/:symbol`, `DELETE /watchlist/:symbol` | Add or remove a stock |
 | `GET /orders`, `POST /orders` | List orders, or buy and sell |
 | `GET /holdings` | The stocks the user owns |
+| `GET /analytics` | The user's total value over time and the profit of each sale |
 
 ## Deployment
 
