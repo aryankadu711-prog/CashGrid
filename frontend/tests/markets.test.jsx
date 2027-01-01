@@ -26,7 +26,7 @@ it('shows a card for each stock, and moves its price', async () => {
   expect(cards()).toHaveLength(3);
   expect(cards()[0].getAttribute('href')).toBe('/stocks/INFY?exchange=NSE');
 
-  sendPrices([{ symbol: 'INFY', prices: pricesOf(12000, 10000) }]);
+  await sendPrices([{ symbol: 'INFY', prices: pricesOf(12000, 10000) }]);
   expect(screen.getByText('₹120.00')).toBeTruthy();
   expect(screen.getByText('+20.00%')).toBeTruthy();
 });

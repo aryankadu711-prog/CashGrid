@@ -69,7 +69,7 @@ it('switches between the best and the worst stocks, and follows live prices', as
   await userEvent.click(screen.getByRole('button', { name: 'Worst' }));
   expect(names('Worst stocks')).toEqual(['State Bank of India']);
 
-  sendPrices([{ symbol: 'SBIN', prices: pricesOf(13_000, 10_000) }]);
+  await sendPrices([{ symbol: 'SBIN', prices: pricesOf(13_000, 10_000) }]);
   expect(names('Worst stocks')).toEqual([]);
   expect(screen.getByText('None of your stocks is making a loss right now.')).toBeTruthy();
 });

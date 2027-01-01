@@ -53,7 +53,7 @@ it('shows the free plan what the bell does, and where to get it', async () => {
 it('shows a message and a number on the bell when an alert goes off', async () => {
   openApp('/dashboard', base);
   await screen.findByRole('link', { name: 'Alerts' });
-  send('alertReached', { alert: reached });
+  await send('alertReached', { alert: reached });
   expect(screen.getByText('ITC rose to ₹512.00 on NSE')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Alerts, 1 new' })).toBeTruthy();
 });
@@ -61,7 +61,7 @@ it('shows a message and a number on the bell when an alert goes off', async () =
 it('lists alerts, and stops counting the ones the user has seen', async () => {
   openApp('/alerts', { ...base, 'GET /api/alerts': [200, { watching: [alert], reached: [{ ...reached, id: 'a2' }] }] });
   expect(await screen.findByText(/Now ₹500.00, ₹10.00 to go/)).toBeTruthy();
-  sendPrices([{ symbol: 'ITC', prices: pricesOf(50_400, 50_000) }]);
+  await sendPrices([{ symbol: 'ITC', prices: pricesOf(50_400, 50_000) }]);
   expect(screen.getByText(/Now ₹504.00, ₹6.00 to go/)).toBeTruthy();
   expect(screen.getByText('New')).toBeTruthy();
   await waitFor(() => expect(screen.getByRole('link', { name: 'Alerts' })).toBeTruthy());

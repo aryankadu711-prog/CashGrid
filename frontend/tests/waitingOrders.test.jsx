@@ -74,7 +74,7 @@ it('lists waiting orders with the distance to go, and cancels one', async () => 
   const answers = { ...base, 'DELETE /api/orders/waiting/w1': [204, null] };
   openApp('/orders', answers);
   expect(await screen.findByText(/Now ₹500.00, ₹10.00 to go/)).toBeTruthy();
-  sendPrices([{ symbol: 'ITC', prices: pricesOf(49_500, 50_000) }]);
+  await sendPrices([{ symbol: 'ITC', prices: pricesOf(49_500, 50_000) }]);
   expect(screen.getByText(/Now ₹495.00, ₹5.00 to go/)).toBeTruthy();
 
   answers['GET /api/orders/waiting'] = [200, { waiting: [], finished: [{ ...waiting, status: 'CANCELLED', reason: 'You cancelled it' }] }];
@@ -86,11 +86,11 @@ it('lists waiting orders with the distance to go, and cancels one', async () => 
 it('shows a message on any page when an order goes through, with the new balance', async () => {
   openApp('/dashboard', base);
   await screen.findByText('₹1,00,000.00');
-  send('orderClosed', { waiting: { ...waiting, status: 'DONE', filledPaise: 48_900 }, cashPaise: 9_853_300 });
+  await send('orderClosed', { waiting: { ...waiting, status: 'DONE', filledPaise: 48_900 }, cashPaise: 9_853_300 });
   expect(screen.getByText('Bought 3 ITC at ₹489.00')).toBeTruthy();
   expect(screen.getByText('₹98,533.00')).toBeTruthy();
 
-  send('orderClosed', { waiting: { ...waiting, id: 'w2', status: 'FAILED', reason: 'You only own 2' } });
+  await send('orderClosed', { waiting: { ...waiting, id: 'w2', status: 'FAILED', reason: 'You only own 2' } });
   expect(screen.getByText('Did not buy 3 ITC. You only own 2.')).toBeTruthy();
   await userEvent.click(screen.getAllByRole('button', { name: 'Close message' })[1]);
   expect(screen.queryByText('Bought 3 ITC at ₹489.00')).toBeNull();

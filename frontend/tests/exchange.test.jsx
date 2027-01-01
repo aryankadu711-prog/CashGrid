@@ -29,7 +29,7 @@ it('switches the dashboard to BSE prices, live ones too', async () => {
   expect(screen.getByText('Bombay Stock Exchange, with simulated prices')).toBeTruthy();
   expect(screen.getAllByText('₹501.00')).toHaveLength(2); // the list and the chosen stock
 
-  sendPrices([{ symbol: 'ITC', prices: pricesOf(60_000, 50_000) }]);
+  await sendPrices([{ symbol: 'ITC', prices: pricesOf(60_000, 50_000) }]);
   expect(screen.getAllByText('₹601.00')).toHaveLength(2);
 });
 

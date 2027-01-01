@@ -53,6 +53,6 @@ it('compares two stocks, then three, and follows live prices', async () => {
 
   await userEvent.selectOptions(screen.getByLabelText('Third stock'), 'ITC');
   expect(await screen.findByText('Chart of INFY and TCS and ITC')).toBeTruthy();
-  sendPrices([{ symbol: 'INFY', prices: pricesOf(15_000, 11_000) }]);
+  await sendPrices([{ symbol: 'INFY', prices: pricesOf(15_000, 11_000) }]);
   expect(growth()).toEqual(['INFY+50.00%', 'TCS+20.00%', 'ITC-50.00%', 'Until now']);
 });
