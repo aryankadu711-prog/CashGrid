@@ -20,8 +20,8 @@ export function ProReport() {
   return (
     <PageCard className="mt-4 p-4 sm:p-6">
       <section aria-labelledby="report-heading">
-        <h2 id="report-heading" className="flex items-center gap-3 font-medium">
-          Pro report <ProBadge />
+        <h2 id="report-heading" className="flex flex-wrap items-center gap-x-3 gap-y-1 font-serif text-3xl leading-tight">
+          Your overall trading report <ProBadge />
         </h2>
         {user.isPro ? <Report /> : <Locked />}
       </section>
@@ -33,10 +33,10 @@ function Locked() {
   return (
     <>
       <p className="mt-3 max-w-xl text-muted">
-        See your biggest fall, your average win and loss, how much sits in one stock, and your profit for each month and each stock.
+        How good is your trading, really? See your biggest fall, your best months, and which stocks made you money or cost you money.
       </p>
       <Link to="/pro" className="mt-5 inline-block rounded-lg bg-action px-5 py-3 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90">
-        See CashGrid Pro
+        Get my report
       </Link>
     </>
   );

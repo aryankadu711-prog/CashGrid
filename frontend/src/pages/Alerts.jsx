@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { PageCard, PageTop } from '../components/Page.jsx';
+import { ProBadge } from '../components/ProBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
@@ -14,7 +15,7 @@ const dateTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeSty
 
 export function Alerts() {
   usePageTitle('Alerts');
-  const { sessionExpired } = useAuth();
+  const { user, sessionExpired } = useAuth();
   const { withLivePrice, reachedCount, clearNewAlerts } = usePrices();
   const { status, data, refresh, reload } = useApi('/alerts');
   const [deleting, setDeleting] = useState([]); // the ids being deleted
@@ -75,6 +76,20 @@ export function Alerts() {
       <PageTop>
         <h1 className="text-5xl sm:text-6xl">Alerts</h1>
       </PageTop>
+
+      {!user.isPro && (
+        <PageCard className="mb-4 p-4 sm:p-6">
+          <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-serif text-3xl leading-tight">
+            Never miss a price <ProBadge />
+          </h2>
+          <p className="mt-3 max-w-xl text-muted">
+            Press the bell next to any stock, choose a price, and get a message the moment it gets there. Alerts you already have keep working.
+          </p>
+          <Link to="/pro" className="mt-5 inline-block rounded-lg bg-action px-5 py-3 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90">
+            Turn on price alerts
+          </Link>
+        </PageCard>
+      )}
 
       <PageCard>
         <LoadStatus status={status} what="alerts" onRetry={reload} />

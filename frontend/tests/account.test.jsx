@@ -24,7 +24,7 @@ it('shows the member, the funds and the badges', async () => {
   const badges = within(screen.getByRole('list', { name: 'Badges' }));
   expect(badges.getByText('Won')).toBeTruthy();
   expect(badges.getByText('3 of 25')).toBeTruthy();
-  expect(screen.getByRole('link', { name: /Download tradebook/ }).getAttribute('href')).toBe('/api/account/tradebook');
+  expect(screen.getByRole('link', { name: /All your trades in Excel/ }).getAttribute('href')).toBe('/api/account/tradebook');
 });
 
 it('opens from the picture in the menu', async () => {

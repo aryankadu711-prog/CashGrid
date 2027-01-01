@@ -101,65 +101,106 @@ h1,
   font-synthesis: none;
 }
 
-/* How Harshad the chatbot moves. The drawing is in components/Harshad.jsx. */
+/* Harshad. Each piece of the picture turns around a joint: the neck, the elbow or the wrist.
+   The numbers are places in his drawing, so they work at every size. */
 .harshad * {
-  transform-box: fill-box; /* turn and stretch around each part's own middle */
-  transform-origin: center;
-}
-.harshad .harshad-arm {
   transform-box: view-box;
-  transform-origin: 88px 104px; /* his shoulder */
-  transform: rotate(145deg); /* hidden behind him until he waves */
 }
-.harshad[data-mood='wave'] .harshad-arm {
-  transform: none;
+.harshad-head { transform-origin: 300px 275px; }
+.harshad-arm { transform-origin: 75px 500px; }
+.harshad-hand { transform-origin: 222px 520px; }
+.harshad-mouth {
+  transform-origin: 300px 212px;
+  transform: scaleY(0); /* closed */
 }
+.harshad-shine { transform: translateX(-60px); }
+.harshad[data-mood='wave'] .harshad-arm { transform: rotate(-48deg); }
+.harshad[data-mood='wave'] .harshad-hand { transform: rotate(-14deg); }
+.harshad[data-mood='think'] .harshad-arm { transform: rotate(-4deg); }
+.harshad[data-mood='think'] .harshad-head { transform: rotate(5deg); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .harshad-body {
-    animation: harshad-breathe 3.5s ease-in-out infinite;
-  }
-  .harshad-eyes {
-    animation: harshad-blink 4.5s infinite;
-  }
-  .harshad .harshad-arm {
-    transition: transform 0.35s;
-  }
-  .harshad[data-mood='wave'] .harshad-arm {
-    animation: harshad-wave 0.9s ease-in-out infinite;
-  }
-  .harshad[data-mood='think'] .harshad-head {
-    animation: harshad-think 1.6s ease-in-out infinite;
-  }
-  .harshad[data-mood='talk'] .harshad-mouth {
-    animation: harshad-talk 0.28s ease-in-out infinite alternate;
-  }
-  .chat-item {
-    animation: chat-arrive 0.25s ease-out;
-  }
-  .chat-dot {
-    animation: chat-dot 1s ease-in-out infinite;
-  }
+  .harshad-head, .harshad-arm, .harshad-hand { transition: transform 0.45s ease-in-out; }
+  .harshad-body { animation: harshad-breathe 3.8s ease-in-out infinite; }
+  .harshad-head { animation: harshad-look 9s ease-in-out infinite; }
+  .harshad-shine { animation: harshad-shine 7s ease-in-out infinite; }
+
+  .harshad[data-mood='wave'] .harshad-head { animation: harshad-nod 1.6s ease-in-out infinite; }
+  .harshad[data-mood='wave'] .harshad-hand { animation: harshad-wave 0.75s ease-in-out infinite; }
+
+  .harshad[data-mood='think'] .harshad-head { animation: harshad-think 2s ease-in-out infinite; }
+  .harshad[data-mood='think'] .harshad-hand { animation: harshad-tap 0.5s ease-in-out infinite; }
+
+  .harshad[data-mood='talk'] .harshad-head { animation: harshad-nod 2.3s ease-in-out infinite; }
+  .harshad[data-mood='talk'] .harshad-arm { animation: harshad-gesture 3.7s ease-in-out infinite; }
+  .harshad[data-mood='talk'] .harshad-hand { animation: harshad-flick 1.9s ease-in-out infinite; }
+  /* The mouth and the jaw must open and close together, so both take 1.3 seconds. */
+  .harshad:is([data-mood='talk'], [data-mood='wave']) .harshad-mouth { animation: harshad-mouth 1.3s linear infinite; }
+  .harshad:is([data-mood='talk'], [data-mood='wave']) .harshad-jaw { animation: harshad-jaw 1.3s linear infinite; }
+
+  .harshad-rise { animation: harshad-rise 0.7s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  .chat-item { animation: chat-arrive 0.25s ease-out; }
+  .chat-dot { animation: chat-dot 1s ease-in-out infinite; }
 }
 
+@keyframes harshad-rise {
+  from { opacity: 0; transform: translateY(70%); }
+}
 @keyframes harshad-breathe {
-  50% { transform: translateY(2px); }
+  50% { transform: translateY(-5px); }
 }
-@keyframes harshad-blink {
-  0%, 94%, 100% { transform: none; }
-  97% { transform: scaleY(0.1); }
+@keyframes harshad-look {
+  0%, 40%, 100% { transform: none; }
+  50%, 62% { transform: rotate(-3.5deg); }
+  74%, 86% { transform: rotate(2.5deg); }
 }
-@keyframes harshad-wave {
-  0%, 100% { transform: rotate(-8deg); }
-  50% { transform: rotate(16deg); }
+@keyframes harshad-shine {
+  0%, 70% { transform: translateX(-60px); }
+  90%, 100% { transform: translateX(260px); }
+}
+@keyframes harshad-nod {
+  0%, 100% { transform: rotate(-2deg); }
+  30% { transform: rotate(2.5deg) translateY(2px); }
+  55% { transform: rotate(-3.5deg); }
+  80% { transform: rotate(1deg) translateY(3px); }
 }
 @keyframes harshad-think {
-  0%, 100% { transform: rotate(-5deg); }
-  50% { transform: rotate(5deg); }
+  0%, 100% { transform: rotate(5deg); }
+  50% { transform: rotate(2deg) translateY(3px); }
 }
-@keyframes harshad-talk {
-  from { transform: scaleY(0.35); }
-  to { transform: scaleY(1.1); }
+@keyframes harshad-tap {
+  50% { transform: rotate(6deg); }
+}
+@keyframes harshad-wave {
+  0%, 100% { transform: rotate(-32deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes harshad-gesture {
+  0%, 100% { transform: none; }
+  18% { transform: rotate(-20deg); }
+  36% { transform: rotate(-9deg); }
+  55% { transform: rotate(-30deg); }
+  78% { transform: rotate(-5deg); }
+}
+@keyframes harshad-flick {
+  0%, 100% { transform: none; }
+  35% { transform: rotate(-16deg); }
+  70% { transform: rotate(9deg); }
+}
+/* Uneven steps look like words. An even beat looks like chewing. */
+@keyframes harshad-mouth {
+  0%, 46%, 100% { transform: scaleY(0); }
+  10%, 84% { transform: scaleY(0.55); }
+  20% { transform: scaleY(0.15); }
+  32%, 62% { transform: scaleY(0.75); }
+  73% { transform: scaleY(0.25); }
+}
+@keyframes harshad-jaw {
+  0%, 46%, 100% { transform: none; }
+  10%, 84% { transform: translateY(6.6px); }
+  20% { transform: translateY(1.8px); }
+  32%, 62% { transform: translateY(9px); }
+  73% { transform: translateY(3px); }
 }
 @keyframes chat-arrive {
   from { opacity: 0; transform: translateY(8px); }

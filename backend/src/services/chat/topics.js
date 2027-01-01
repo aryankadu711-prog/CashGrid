@@ -24,7 +24,7 @@ export const topics = [
   },
   {
     words: ['alert', 'alerts', 'price alert', 'notify', 'notification', 'bell'],
-    text: 'Open a stock, press the bell next to Buy and choose a price. You get a message when the price gets there, and nothing is bought or sold.',
+    text: 'Price alerts are part of CashGrid Pro. Open a stock, press the bell next to Buy and choose a price. You get a message when the price gets there, and nothing is bought or sold.',
     link: { to: '/alerts', label: 'Open Alerts' },
   },
   {
@@ -83,7 +83,7 @@ export const topics = [
   },
   {
     words: ['cashgrid pro', 'pro plan', 'pro', 'subscription', 'subscribe', 'upgrade', 'premium', 'free trial', 'pricing', 'cancel my plan', 'cancel my subscription', 'credit card', 'debit card', 'upi'],
-    text: 'CashGrid Pro adds price bands and RSI on charts, a Pro report about your trading, and a fresh start with up to ₹50,00,000 of virtual cash. You can try it free for 7 days. Payments are only practice, so no real money is taken, and you can cancel at any time on the Pro page.',
+    text: 'CashGrid Pro adds price alerts, price bands and RSI on charts, your overall trading report, and a fresh start with up to ₹50,00,000 of virtual cash. You can try it free for 7 days. Payments are only practice, so no real money is taken, and you can cancel at any time on the Pro page.',
     link: { to: '/pro', label: 'See CashGrid Pro' },
   },
   {
@@ -107,9 +107,9 @@ export const topics = [
     link: { to: '/account', label: 'See your badges' },
   },
   {
-    words: ['tradebook', 'download', 'export', 'excel', 'csv'],
-    text: 'Your tradebook is a file with all your orders, which opens in Excel or Google Sheets. Download it from the Account page.',
-    link: { to: '/account', label: 'Open Account' },
+    words: ['tradebook', 'download', 'export', 'excel', 'csv', 'spreadsheet'],
+    text: 'You can download all your trades in one Excel file: a summary, the result of each stock, and every buy and sell. The button is on the Portfolio page, and on the Account page too.',
+    link: { to: '/portfolio', label: 'Open Portfolio' },
   },
   {
     words: ['dark mode', 'light mode', 'theme', 'dark', 'day mode', 'night mode'],
@@ -118,7 +118,7 @@ export const topics = [
   {
     words: ['log out', 'logout', 'sign out'],
     text: 'Log out is at the bottom of the menu on a computer, and at the bottom of the Account page on a phone.',
-    link: { to: '/account', label: 'Open Account' },
+    link: { to: '/portfolio', label: 'Open Portfolio' },
   },
   {
     words: ['use this website', 'use this site', 'use this app', 'use cashgrid', 'website work', 'site work', 'app work', 'cashgrid work', 'what is cashgrid', 'this website', 'this site', 'get started', 'start', 'begin'],

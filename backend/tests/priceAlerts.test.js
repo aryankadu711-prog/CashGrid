@@ -13,10 +13,17 @@ import { newUser, useDatabase } from './helpers/db.js';
 
 useDatabase();
 
+const makePro = (name) => User.updateOne({ email: `${name}@example.com` }, { proUntil: new Date(Date.now() + 86_400_000) });
+async function newPro(name) {
+  const agent = await newUser(name);
+  await makePro(name);
+  return agent;
+}
+
 let asha;
 beforeEach(async () => {
   await Stock.create({ symbol: 'ITC', name: 'ITC', pricePaise: 40_000, previousClosePaise: 40_000 });
-  asha = await newUser('asha');
+  asha = await newPro('asha');
 });
 
 const add = (pricePaise, more) => asha.post('/api/alerts').send({ symbol: 'ITC', exchange: 'NSE', pricePaise, ...more });
@@ -61,6 +68,14 @@ it('refuses a wrong form', async () => {
   expect((await request(app).get('/api/alerts')).status).toBe(401);
 });
 
+it('needs Pro for a new alert, and keeps the old ones', async () => {
+  await add(41_000);
+  await User.updateOne({}, { proUntil: null });
+  expect((await add(42_000)).status).toBe(403);
+  expect((await list()).watching).toHaveLength(1);
+  expect(await moveTo(41_000)).toHaveLength(1);
+});
+
 it('allows 50 alerts at a time', async () => {
   const [user, stock] = [await User.findOne(), await Stock.findOne()];
   const alert = { user: user._id, stock: stock._id, exchange: 'NSE', direction: 'RISE', pricePaise: 50_000 };
@@ -84,6 +99,7 @@ it('tells only the owner, over the live connection', async () => {
     return res.headers['set-cookie'][0].split(';')[0];
   };
   const [ravi, mira] = [await signUp('ravi'), await signUp('mira')];
+  await makePro('ravi');
   await request(app).post('/api/alerts').set('Cookie', ravi).send({ symbol: 'ITC', exchange: 'NSE', pricePaise: 41_000 });
   await PriceAlert.updateOne({}, { pricePaise: 1 }); // any price is above this
 

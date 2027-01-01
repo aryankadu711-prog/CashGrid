@@ -6,9 +6,14 @@ export const proFeatures = [
     icon: 'M4 17c4-9 6 2 9-5s4-6 7-7M4 21h16',
   },
   {
-    title: 'The Pro report',
-    text: 'Your biggest fall, your average win and loss, and your profit for each month and each stock.',
+    title: 'Your overall trading report',
+    text: 'How good is your trading, really? Your biggest fall, your best months and the stocks that made you money.',
     icon: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6M14 3v5h5',
+  },
+  {
+    title: 'Price alerts',
+    text: 'Press the bell next to any stock, and get a message when it reaches your price.',
+    icon: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   },
   {
     title: 'A bigger fresh start',

@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Harshad } from '../components/Harshad.jsx';
 import { LogoMark } from '../components/Logo.jsx';
 import { StartButton } from '../components/StartButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -47,6 +48,23 @@ export function Home() {
                 Log in
               </Link>
             )}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="harshad" className="mx-auto max-w-6xl px-4 pt-24 sm:px-8">
+        <div className="flex flex-col-reverse items-center gap-x-12 overflow-hidden rounded-3xl border border-line bg-[radial-gradient(circle_at_25%_100%,var(--color-glow),transparent_60%)] bg-card px-5 pt-8 sm:px-10 md:flex-row md:items-end">
+          <Harshad view="waist" mood="talk" className="w-72 shrink-0 md:w-96" />
+          <div className="self-center pb-8 md:pt-4 md:pb-12">
+            <h2 id="harshad" className="font-serif text-4xl sm:text-5xl">Meet Harshad</h2>
+            <p className="mt-4 max-w-md text-lg text-muted">
+              Your assistant on every page. He knows what each stock cost on any day, sums up all your trades, and explains trading words in plain English.
+            </p>
+            <ul className="mt-5 space-y-2">
+              {['What was the price of TCS yesterday?', 'What was my best trade?', 'What is a stop-loss?'].map((question) => (
+                <li key={question} className="w-fit rounded-2xl rounded-bl-sm border border-line bg-soft px-4 py-2">{question}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

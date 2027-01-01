@@ -9,9 +9,9 @@ const free = [
   '₹1,00,000 of virtual cash',
   'All stocks on NSE and BSE, with live simulated prices',
   'Charts over five years, and comparing stocks',
-  'Limit, stop-loss and target orders, and price alerts',
-  'Portfolio, analytics and five watchlists',
-  'Harshad, the chatbot',
+  'Limit, stop-loss and target orders',
+  'Portfolio, analytics, five watchlists and all your trades in Excel',
+  'Harshad, your chat assistant',
 ];
 
 function Plan({ title, price, note, items, children }) {

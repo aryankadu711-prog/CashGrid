@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { describeAlert } from '../lib/alerts.js';
@@ -7,9 +8,11 @@ import { formatPaise } from '../lib/money.js';
 import { toInput, toPaise } from '../lib/waitingOrders.js';
 import { BellIcon } from './BellIcon.jsx';
 import { PriceField } from './PriceField.jsx';
+import { ProBadge } from './ProBadge.jsx';
 
 // The bell next to a stock. stock needs its live price and exchange.
 export function AlertButton({ stock }) {
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -19,12 +22,46 @@ export function AlertButton({ stock }) {
         onClick={() => setIsOpen(true)}
         aria-label={`Set a price alert for ${stock.symbol}`}
         title="Set a price alert"
-        className="grid place-items-center rounded-lg border border-line px-2.5 text-link outline-link hover:bg-soft"
+        className="relative grid place-items-center rounded-lg border border-line px-2.5 text-link outline-link hover:bg-soft"
       >
         <BellIcon />
+        {!user.isPro && <ProBadge className="absolute -top-2.5 -right-2.5 px-1.5! py-0! text-[0.625rem]!" />}
       </button>
-      {isOpen && <AlertDialog stock={stock} onClose={() => setIsOpen(false)} />}
+      {isOpen && user.isPro && <AlertDialog stock={stock} onClose={() => setIsOpen(false)} />}
+      {isOpen && !user.isPro && <ProDialog stock={stock} onClose={() => setIsOpen(false)} />}
     </>
+  );
+}
+
+// What the bell shows on the free plan.
+function ProDialog({ stock, onClose }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    dialog.current.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      aria-labelledby="alert-title"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-card p-5 text-ink shadow-xl backdrop:bg-black/60 sm:p-6"
+    >
+      <h2 id="alert-title" className="flex flex-wrap items-center gap-3 text-xl font-semibold">
+        Never miss a price <ProBadge />
+      </h2>
+      <p className="mt-3 text-muted">
+        With CashGrid Pro, choose a price for {stock.symbol} and get a message the moment it gets there. The first 7 days are free.
+      </p>
+      <div className="mt-6 flex flex-wrap justify-end gap-3">
+        <button type="button" onClick={() => dialog.current.close()} className="rounded-lg border border-line px-4 py-2.5 font-medium hover:bg-soft">
+          Not now
+        </button>
+        <Link to="/pro" className="rounded-lg bg-action px-5 py-2.5 font-semibold text-action-ink hover:opacity-90">
+          See CashGrid Pro
+        </Link>
+      </div>
+    </dialog>
   );
 }
 

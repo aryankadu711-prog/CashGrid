@@ -10,7 +10,7 @@ const itc = { symbol: 'ITC', name: 'ITC Limited', sector: 'Consumer', prices: pr
 const alert = { ...itc, id: 'a1', exchange: 'NSE', direction: 'RISE', pricePaise: 51_000, reachedAt: null, seen: false };
 const reached = { ...alert, reachedAt: '2027-01-01T10:00:00.000Z', reachedPaise: 51_200 };
 const base = {
-  'GET /api/auth/me': [200, { user: asha }],
+  'GET /api/auth/me': [200, { user: { ...asha, isPro: true } }],
   'GET /api/stocks': [200, { stocks: [itc] }],
   'GET /api/watchlist': [200, watchlists()],
   'GET /api/stocks/ITC/history?exchange=NSE': [200, { exchange: 'NSE', stock: itc, points: [] }],
@@ -40,10 +40,20 @@ it('sets an alert from the bell next to a stock', async () => {
   expect([path, JSON.parse(body)]).toEqual(['/api/alerts', { symbol: 'ITC', exchange: 'NSE', pricePaise: 47_500 }]);
 });
 
+it('shows the free plan what the bell does, and where to get it', async () => {
+  openApp('/dashboard', { ...base, 'GET /api/auth/me': [200, { user: asha }] });
+  await userEvent.click(await screen.findByRole('button', { name: 'Set a price alert for ITC' }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByRole('heading', { name: /Never miss a price/ })).toBeTruthy();
+  expect(dialog.getByRole('link', { name: 'See CashGrid Pro' }).getAttribute('href')).toBe('/pro');
+  await userEvent.click(dialog.getByRole('button', { name: 'Not now' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
 it('shows a message and a number on the bell when an alert goes off', async () => {
   openApp('/dashboard', base);
   await screen.findByRole('link', { name: 'Alerts' });
-  send('alertReached', { alert: reached });
+  await send('alertReached', { alert: reached });
   expect(screen.getByText('ITC rose to ₹512.00 on NSE')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Alerts, 1 new' })).toBeTruthy();
 });
@@ -51,7 +61,7 @@ it('shows a message and a number on the bell when an alert goes off', async () =
 it('lists alerts, and stops counting the ones the user has seen', async () => {
   openApp('/alerts', { ...base, 'GET /api/alerts': [200, { watching: [alert], reached: [{ ...reached, id: 'a2' }] }] });
   expect(await screen.findByText(/Now ₹500.00, ₹10.00 to go/)).toBeTruthy();
-  sendPrices([{ symbol: 'ITC', prices: pricesOf(50_400, 50_000) }]);
+  await sendPrices([{ symbol: 'ITC', prices: pricesOf(50_400, 50_000) }]);
   expect(screen.getByText(/Now ₹504.00, ₹6.00 to go/)).toBeTruthy();
   expect(screen.getByText('New')).toBeTruthy();
   await waitFor(() => expect(screen.getByRole('link', { name: 'Alerts' })).toBeTruthy());

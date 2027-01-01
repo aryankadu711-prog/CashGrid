@@ -42,7 +42,7 @@ export function StartAgain({ onDone }) {
     <div>
       <p className="max-w-xl text-muted">
         This deletes all your stocks, orders, waiting orders and badges, and gives you fresh virtual
-        cash. Your watchlists and alerts stay. Download your tradebook first if you want to keep your orders.
+        cash. Your watchlists and alerts stay. Download your trades in Excel first if you want to keep your orders.
       </p>
       <fieldset className="mt-4">
         <legend className="text-sm text-muted">Start with</legend>

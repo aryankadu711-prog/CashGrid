@@ -3,6 +3,7 @@ import { NavLink } from 'react-router';
 // To add a page to the menu, add a line here. icon is the path of a 24 by 24 drawing.
 const pages = [
   { to: '/dashboard', label: 'Dashboard', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { to: '/compare', label: 'Compare', icon: 'M4 17l5-6 4 3 7-9M4 8l5 4 4-5 7 9' },
   { to: '/markets', label: 'Markets', icon: 'M6 3v4M4 7h4v8H4zM6 15v5M18 4v5M16 9h4v7h-4zM18 16v4M12 6v3M10 9h4v4h-4zM12 13v4' },
   { to: '/portfolio', label: 'Portfolio', icon: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16' },
   { to: '/analytics', label: 'Analytics', icon: 'M4 20h16M7 16v-5M12 16V5M17 16V9' },
@@ -21,7 +22,7 @@ export function MainNav() {
         <NavLink
           key={to}
           to={to}
-          className="group flex flex-1 flex-col items-center gap-1 py-2 text-xs font-medium text-muted -outline-offset-2 outline-link hover:text-ink aria-[current=page]:text-ink lg:flex-none lg:flex-row lg:gap-3 lg:rounded-lg lg:px-3 lg:py-2.5 lg:text-base lg:hover:bg-soft lg:aria-[current=page]:bg-picked"
+          className="group flex flex-1 flex-col items-center gap-1 py-2 text-[0.6875rem] sm:text-xs font-medium text-muted -outline-offset-2 outline-link hover:text-ink aria-[current=page]:text-ink lg:flex-none lg:flex-row lg:gap-3 lg:rounded-lg lg:px-3 lg:py-2.5 lg:text-base lg:hover:bg-soft lg:aria-[current=page]:bg-picked"
         >
           <svg
             viewBox="0 0 24 24"

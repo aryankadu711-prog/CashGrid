@@ -6,6 +6,7 @@ import { OrderDialog } from '../components/OrderDialog.jsx';
 import { OrderDone } from '../components/OrderDone.jsx';
 import { PageCard, PageTop } from '../components/Page.jsx';
 import { SectorSplit } from '../components/SectorSplit.jsx';
+import { TradesInExcel } from '../components/TradesInExcel.jsx';
 import { usePrices } from '../context/PricesContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useOrderUpdates } from '../hooks/useOrderUpdates.js';
@@ -74,6 +75,10 @@ export function Portfolio() {
           <p className="rounded-2xl bg-up-soft px-4 py-3 text-up sm:px-6 sm:py-4 md:col-span-2">{describeSpread(stocks)}</p>
         </div>
       )}
+
+      <div className="mx-auto mb-4 max-w-6xl px-4 sm:px-8">
+        <TradesInExcel />
+      </div>
 
       <PageCard>
         <LoadStatus status={status} what="portfolio" onRetry={reload} />

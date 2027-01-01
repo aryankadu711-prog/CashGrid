@@ -38,7 +38,7 @@ export function Pro() {
     <>
       <PageTop>
         <h1 className="text-5xl sm:text-6xl">CashGrid <span className="text-gold">Pro</span></h1>
-        <p className="mt-2 max-w-xl text-muted">Sharper tools for your practice. Everything that is free today stays free.</p>
+        <p className="mt-2 max-w-xl text-muted">Sharper tools for your practice: price alerts, your overall report and more.</p>
       </PageTop>
 
       <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 sm:px-8 lg:grid-cols-[1fr_27rem] lg:gap-14">
