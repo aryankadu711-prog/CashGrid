@@ -122,8 +122,8 @@ export function Account() {
         {/* A normal link, because the browser downloads this file by itself. */}
         <a href="/api/account/tradebook" download className={row}>
           <span>
-            Download tradebook
-            <span className="block text-sm font-normal text-muted">All your orders, for Excel or Google Sheets</span>
+            All your trades in Excel
+            <span className="block text-sm font-normal text-muted">Download a summary and every order you placed</span>
           </span>
           <Icon name="download" />
         </a>

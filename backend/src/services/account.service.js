@@ -84,30 +84,3 @@ export function startAgain(userId, cashPaise = STARTING_CASH_PAISE) {
     }),
   );
 }
-
-const formatTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', timeStyle: 'medium' });
-const rupees = (paise) => (paise / 100).toFixed(2);
-
-// All orders as a CSV file, which Excel, Numbers and Google Sheets can open.
-// CSV is plain text: one line for each row, with commas between the cells.
-export async function makeTradebook(userId) {
-  const orders = await findOrders(userId);
-  const profits = new Map(findSales(orders).map((sale) => [sale.id, sale.profitPaise]));
-
-  const rows = orders.map(({ _id, createdAt, stock, exchange = 'NSE', side, quantity, pricePaise }) => [
-    indianDay(createdAt),
-    formatTime.format(createdAt),
-    stock.symbol,
-    stock.name,
-    exchange,
-    side,
-    quantity,
-    rupees(pricePaise),
-    rupees(quantity * pricePaise),
-    side === 'SELL' ? rupees(profits.get(String(_id))) : '',
-  ]);
-  const header = ['Date', 'Time', 'Symbol', 'Name', 'Exchange', 'Side', 'Quantity', 'Price', 'Total', 'Profit'];
-
-  // Quotes around a cell keep a comma inside it from starting a new cell.
-  return [header, ...rows].map((row) => `${row.map((cell) => `"${cell}"`).join(',')}\n`).join('');
-}

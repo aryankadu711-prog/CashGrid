@@ -10,7 +10,7 @@ const itc = { symbol: 'ITC', name: 'ITC Limited', sector: 'Consumer', prices: pr
 const alert = { ...itc, id: 'a1', exchange: 'NSE', direction: 'RISE', pricePaise: 51_000, reachedAt: null, seen: false };
 const reached = { ...alert, reachedAt: '2027-01-01T10:00:00.000Z', reachedPaise: 51_200 };
 const base = {
-  'GET /api/auth/me': [200, { user: asha }],
+  'GET /api/auth/me': [200, { user: { ...asha, isPro: true } }],
   'GET /api/stocks': [200, { stocks: [itc] }],
   'GET /api/watchlist': [200, watchlists()],
   'GET /api/stocks/ITC/history?exchange=NSE': [200, { exchange: 'NSE', stock: itc, points: [] }],
@@ -38,6 +38,16 @@ it('sets an alert from the bell next to a stock', async () => {
   expect(await screen.findByText('You get a message when ITC rises to ₹510.00.')).toBeTruthy();
   const [path, { body }] = fetch.mock.calls.find(([, { method }]) => method === 'POST');
   expect([path, JSON.parse(body)]).toEqual(['/api/alerts', { symbol: 'ITC', exchange: 'NSE', pricePaise: 47_500 }]);
+});
+
+it('shows the free plan what the bell does, and where to get it', async () => {
+  openApp('/dashboard', { ...base, 'GET /api/auth/me': [200, { user: asha }] });
+  await userEvent.click(await screen.findByRole('button', { name: 'Set a price alert for ITC' }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByRole('heading', { name: /Never miss a price/ })).toBeTruthy();
+  expect(dialog.getByRole('link', { name: 'See CashGrid Pro' }).getAttribute('href')).toBe('/pro');
+  await userEvent.click(dialog.getByRole('button', { name: 'Not now' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 it('shows a message and a number on the bell when an alert goes off', async () => {

@@ -1,3 +1,4 @@
+import readExcelFile from 'read-excel-file/node';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app.js';
@@ -122,12 +123,30 @@ it('downloads every order with the profit of each sale', async () => {
   await trade(asha, 'SELL', 'LT', 1);
   await Order.collection.updateMany({}, { $set: { createdAt: new Date('2026-12-31T20:00:00Z') } });
 
-  const res = await asha.get('/api/account/tradebook');
-  expect(res.headers['content-type']).toMatch(/text\/csv/);
-  expect(res.headers['content-disposition']).toBe('attachment; filename=cashgrid-tradebook.csv');
-  expect(res.text.trim().split('\n')).toEqual([
-    '"Date","Time","Symbol","Name","Exchange","Side","Quantity","Price","Total","Profit"',
-    '"2027-01-01","01:30:00","LT","Larsen, Toubro","NSE","BUY","2","400.00","800.00",""',
-    '"2027-01-01","01:30:00","LT","Larsen, Toubro","NSE","SELL","1","450.50","450.50","50.50"',
-  ]);
+  const res = await asha
+    .get('/api/account/tradebook')
+    .buffer()
+    .parse((answer, done) => {
+      const parts = [];
+      answer.on('data', (part) => parts.push(part)).on('end', () => done(null, Buffer.concat(parts)));
+    });
+  expect(res.headers['content-type']).toMatch(/spreadsheetml/);
+  expect(res.headers['content-disposition']).toBe('attachment; filename=CashGrid-trades.xlsx');
+
+  const [summary, stocks, trades] = await readExcelFile(res.body);
+  const result = Object.fromEntries(summary.data.map(([name, value]) => [name, value]));
+  expect(result).toMatchObject({
+    'Cash you started with': 100_000,
+    'Total value now': 100_101,
+    'Overall profit or loss': 101,
+    Orders: 2,
+    Buys: 1,
+    Sells: 1,
+    'Profit or loss from sales': 50.5,
+    'Profit or loss on stocks you own': 50.5,
+  });
+  expect(stocks.data[1]).toEqual(['LT', 'Larsen, Toubro', 'Infrastructure', 2, 1, 1, 50.5, 450.5, 50.5]);
+  expect(trades.data).toHaveLength(3);
+  expect(trades.data[2][0].toISOString()).toMatch(/^2027-01-01T01:30/);
+  expect(trades.data[2].slice(2)).toEqual(['LT', 'Larsen, Toubro', 'NSE', 'SELL', 1, 450.5, 450.5, 50.5]);
 });

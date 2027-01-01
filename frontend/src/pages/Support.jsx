@@ -23,7 +23,7 @@ const questions = [
   {
     question: 'How do price alerts work?',
     answer:
-      'Open a stock, press the bell and choose a price. You get a message when the price gets there, and nothing is bought or sold. If you are away, the bell shows how many alerts went off.',
+      'They are part of CashGrid Pro. Open a stock, press the bell and choose a price. You get a message when the price gets there, and nothing is bought or sold. If you are away, the bell shows how many alerts went off.',
   },
   {
     question: 'Who is Harshad?',

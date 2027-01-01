@@ -1,48 +1,52 @@
-// Harshad, drawn by hand as an SVG. He blinks and breathes by himself, and mood adds to that:
-// 'wave' (says hi), 'think' (looks up an answer) or 'talk' (gives one).
+import { useId } from 'react';
+import arm from '../assets/harshad/arm.webp';
+import body from '../assets/harshad/body.webp';
+import hand from '../assets/harshad/hand.webp';
+import head from '../assets/harshad/head.webp';
+import jaw from '../assets/harshad/jaw.webp';
+
+// How much of him to show: [left, top, width, height] in the 610 by 781 drawing.
+const views = {
+  full: [0, 0, 610, 770],
+  waist: [0, 0, 610, 560],
+  face: [172, 0, 256, 256],
+};
+
+// Harshad. One picture, cut into pieces that turn and slide, like a paper puppet.
+// mood says what he does: 'calm', 'wave' (says hi), 'think' (looks up an answer) or 'talk'.
 // The movements are at the end of index.css. They stop for people who asked their device for less motion.
-// He is a picture, so his colours stay the same in light and dark mode.
-export function Harshad({ mood = 'calm', className = '' }) {
+export function Harshad({ mood = 'calm', view = 'full', className = '' }) {
+  const lenses = useId(); // the page can show him more than once, and each needs its own name here
+  const [left, top, width, height] = views[view];
   return (
-    <svg viewBox="0 0 120 120" aria-hidden="true" data-mood={mood} className={`harshad ${className}`}>
-      <g className="harshad-body">
-        {/* The arm that waves is behind him. It turns around his shoulder. */}
-        <g className="harshad-arm">
-          <path d="M88 104 L103 76" stroke="#4f6fe3" strokeWidth="15" strokeLinecap="round" />
-          <circle cx="106" cy="67" r="8.5" fill="#d99a6c" />
-          <path d="M101 61 l-3 -7 M106 59 v-8 M111 61 l3 -6" stroke="#d99a6c" strokeWidth="4.5" strokeLinecap="round" />
-        </g>
+    <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" data-mood={mood} className={`harshad ${className}`}>
+      <g transform={`translate(${-left} ${-top})`}>
+        <g className="harshad-body">
+          <image href={body} width="610" height="781" />
 
-        {/* His hoodie, with a little rising price chart on it. */}
-        <path d="M18 122 C18 96 36 88 60 88 C84 88 102 96 102 122 Z" fill="#4f6fe3" />
-        <path d="M43 90 C46 102 74 102 77 90 L71 84 H49 Z" fill="#3d57bf" />
-        <path d="M46 113 l8 -6 l7 4 l12 -9" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <g className="harshad-head">
+            <image href={head} x="180" y="4" width="240" height="296" />
+            {/* The open mouth and the teeth. They lie behind the jaw, which slides down to show them. */}
+            <g className="harshad-mouth">
+              <path d="M270 207 Q287 212 305 217 T334 220 Q332 233 312 234 Q284 231 270 207 Z" fill="#3a0f10" />
+              <path d="M276 208 Q290 213 305 217 T330 220 Q326 225 306 223 Q286 219 276 208 Z" fill="#f4ece4" />
+            </g>
+            <image className="harshad-jaw" href={jaw} x="250" y="200" width="105" height="72" />
+            {/* A shine that slides over his sunglasses now and then. */}
+            <clipPath id={lenses}>
+              <ellipse cx="279" cy="149" rx="29" ry="23" transform="rotate(14 279 149)" />
+              <ellipse cx="357" cy="166" rx="25" ry="25" transform="rotate(14 357 166)" />
+            </clipPath>
+            <g clipPath={`url(#${lenses})`}>
+              <path className="harshad-shine" d="M200 200 L232 110 H250 L218 200 Z" fill="#ffffff" opacity="0.4" />
+            </g>
+          </g>
 
-        <g className="harshad-head">
-          <path d="M51 76 h18 v12 c0 8 -18 8 -18 0 z" fill="#c4865a" />
-          <circle cx="32" cy="56" r="6" fill="#d99a6c" />
-          <circle cx="88" cy="56" r="6" fill="#d99a6c" />
-          <rect x="33" y="26" width="54" height="57" rx="26" fill="#e2a878" />
-          {/* Curly hair */}
-          <g fill="#3a2b45">
-            <circle cx="39" cy="36" r="10" />
-            <circle cx="48" cy="26" r="11" />
-            <circle cx="61" cy="22" r="12" />
-            <circle cx="74" cy="27" r="11" />
-            <circle cx="82" cy="37" r="9" />
+          {/* The forearm turns around his elbow, and the hand around his wrist. */}
+          <g className="harshad-arm">
+            <image className="harshad-hand" href={hand} x="205" y="445" width="179" height="125" />
+            <image href={arm} x="56" y="440" width="204" height="146" />
           </g>
-          {/* Eyes, with round glasses in front */}
-          <g className="harshad-eyes" fill="#3a2b45">
-            <circle cx="48" cy="55" r="3.6" />
-            <circle cx="72" cy="55" r="3.6" />
-          </g>
-          <g fill="none" stroke="#f4b942" strokeWidth="2.5">
-            <circle cx="48" cy="55" r="9.5" />
-            <circle cx="72" cy="55" r="9.5" />
-            <path d="M57.5 54 q2.5 -2 5 0" />
-          </g>
-          <path d="M43 42 q5 -3 10 0 M67 42 q5 -3 10 0" fill="none" stroke="#3a2b45" strokeWidth="2.5" strokeLinecap="round" />
-          <path className="harshad-mouth" d="M51 69 Q60 79 69 69 Z" fill="#7c2d3a" stroke="#7c2d3a" strokeWidth="2" strokeLinejoin="round" />
         </g>
       </g>
     </svg>

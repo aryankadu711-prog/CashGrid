@@ -2,6 +2,7 @@ import { startSession } from '../middlewares/auth.middleware.js';
 import { HttpError } from '../middlewares/error.middleware.js';
 import { isPro, STARTING_CASH_PAISE } from '../models/user.model.js';
 import * as accountService from '../services/account.service.js';
+import { makeTradebook } from '../services/tradebook.service.js';
 import { publicUser } from './auth.controller.js';
 
 export async function getAccount(req, res) {
@@ -27,7 +28,7 @@ export async function startAgain(req, res) {
 }
 
 export async function getTradebook(req, res) {
-  const csv = await accountService.makeTradebook(req.user.id);
+  const file = await makeTradebook(req.user);
   // attachment tells the browser to download the answer as a file with this name.
-  res.attachment('cashgrid-tradebook.csv').send(csv);
+  res.attachment('CashGrid-trades.xlsx').send(file);
 }

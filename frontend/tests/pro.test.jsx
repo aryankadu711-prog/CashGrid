@@ -140,7 +140,7 @@ it('shows the report to Pro members only', async () => {
     mostTraded: { symbol: 'ITC', name: 'ITC', orders: 1 },
   };
   openApp('/analytics', { ...member, 'GET /api/analytics': [200, analytics] });
-  expect((await screen.findByRole('link', { name: 'See CashGrid Pro' })).getAttribute('href')).toBe('/pro');
+  expect((await screen.findByRole('link', { name: 'Get my report' })).getAttribute('href')).toBe('/pro');
 });
 
 it('shows the numbers of the report', async () => {

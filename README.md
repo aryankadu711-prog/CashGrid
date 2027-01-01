@@ -16,12 +16,12 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **NSE and BSE:** a section for each exchange, with its own simulated prices. Shares bought on one can be sold on the other.
 - **Trading:** buy and sell, with profit or loss and order history.
 - **Orders at your price:** limit, stop-loss and target orders wait on the server and go through when the price gets there.
-- **Price alerts:** a message when a stock reaches the price you chose, and a count on the bell if you were away.
+- **Price alerts (Pro):** a message when a stock reaches the price you chose, and a count on the bell if you were away.
 - **Portfolio:** your best and worst stocks, and how your money is split between sectors.
 - **Analytics:** your total value day by day, and how your sales turned out.
 - **Account:** badges to win, a download of all your orders, and a fresh start whenever you want one.
 - **Harshad, the chatbot:** answers questions about prices on any day, your trades and how the site works. Built from rules that look everything up in the database, without an outside AI service.
-- **CashGrid Pro:** price bands and RSI on charts, a Pro report and a bigger fresh start, with a free week and monthly or yearly plans that renew until you cancel. Payments are practice: a dummy card or UPI code, or Razorpay’s test mode once its keys are set. No real money is taken.
+- **CashGrid Pro:** price alerts, price bands and RSI on charts, an overall trading report and a bigger fresh start, with a free week and monthly or yearly plans that renew until you cancel. Payments are practice: a dummy card or UPI code, or Razorpay’s test mode once its keys are set. No real money is taken.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
 - **Compare:** two or three stocks on one chart, as growth over a month to five years.
 - **Stocks:** search, five watchlists you can name, and a line or candle price chart for each stock.
@@ -153,7 +153,7 @@ All addresses start with `/api`. Everything except health, sign up, login and lo
 | `GET /account`, `PATCH /account` | Badges and member details, or a new name |
 | `POST /account/password` | Change the password, which logs out all other devices |
 | `POST /account/start-again` | Delete all orders and stocks, and go back to ₹1,00,000 |
-| `GET /account/tradebook` | All orders as a CSV file |
+| `GET /account/tradebook` | All trades as an Excel file: a summary, each stock’s result and every order |
 
 ## Deployment
 
