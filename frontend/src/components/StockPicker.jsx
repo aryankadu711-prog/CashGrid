@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatPaise } from '../lib/money.js';
 import { Change, changeOf } from './Change.jsx';
+import { ListSwitch } from './ListSwitch.jsx';
 
 const tabs = ['Watchlist', 'Rising', 'Falling', 'All'];
 
@@ -22,12 +23,17 @@ function pickStocks({ stocks, watchedStocks, tab, text }) {
 }
 
 // The list on the left of the dashboard. Choosing a stock shows it in StockPanel.
-export function StockPicker({ stocks, watchedStocks, chosen, onChoose }) {
-  const [tab, setTab] = useState(watchedStocks.length > 0 ? 'Watchlist' : 'All');
+// lists are the five watchlists, each with its stocks.
+export function StockPicker({ stocks, lists, chosen, onChoose, onRename }) {
+  // Start with the first watchlist that has something in it.
+  const [firstUsed] = useState(() => lists.find((list) => list.stocks.length > 0));
+  const [tab, setTab] = useState(firstUsed ? 'Watchlist' : 'All');
+  const [number, setNumber] = useState(firstUsed?.number ?? 1); // the watchlist that is open
   const [search, setSearch] = useState('');
 
   const text = search.trim().toLowerCase();
-  const list = pickStocks({ stocks, watchedStocks, tab, text });
+  const watchlist = lists.find((item) => item.number === number);
+  const list = pickStocks({ stocks, watchedStocks: watchlist.stocks, tab, text });
 
   return (
     <section aria-label="Stocks" className="flex min-h-0 flex-col p-3 sm:p-4">
@@ -57,12 +63,16 @@ export function StockPicker({ stocks, watchedStocks, chosen, onChoose }) {
         ))}
       </div>
 
+      {!text && tab === 'Watchlist' && (
+        <ListSwitch lists={lists} chosen={watchlist} onChoose={setNumber} onRename={onRename} />
+      )}
+
       {list.length === 0 && (
         <p role="status" className="px-3 py-4 text-muted wrap-anywhere">
           {text
             ? `No stocks match “${search.trim()}”.`
             : tab === 'Watchlist'
-              ? 'Open a stock from the All tab and select its star to keep it here.'
+              ? 'This list is empty. Open a stock from the All tab and press its star to add it here.'
               : `No stocks are ${tab.toLowerCase()} right now.`}
         </p>
       )}

@@ -4,9 +4,10 @@ import { formatPaise } from '../lib/money.js';
 import { AlertButton } from './AlertButton.jsx';
 import { Change } from './Change.jsx';
 import { ChartPanel } from './ChartPanel.jsx';
+import { WatchButton } from './WatchButton.jsx';
 
 // The chosen stock on the dashboard, with its chart.
-export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
+export function StockPanel({ stock, market, onBuy }) {
   const { symbol, exchange } = stock;
   const { minutes, daily } = useStockPrices(symbol, exchange);
 
@@ -25,26 +26,7 @@ export function StockPanel({ stock, isWatched, busy, onToggleWatch, onBuy }) {
         </div>
 
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onToggleWatch}
-            disabled={busy}
-            aria-label={`${isWatched ? 'Remove' : 'Add'} ${stock.symbol} ${isWatched ? 'from' : 'to'} watchlist`}
-            title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
-            className="rounded-lg border border-line px-2.5 text-link outline-link hover:bg-soft disabled:opacity-50"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="size-5"
-              fill={isWatched ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinejoin="round"
-            >
-              <path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z" />
-            </svg>
-          </button>
+          <WatchButton symbol={symbol} market={market} />
           <AlertButton stock={stock} />
           <button
             type="button"

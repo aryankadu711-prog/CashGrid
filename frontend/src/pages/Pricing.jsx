@@ -5,7 +5,7 @@ const included = [
   '₹1,00,000 of virtual cash when you sign up',
   'No fees or charges on orders',
   'Live simulated prices and charts',
-  'A watchlist, holdings and order history',
+  'Five watchlists, holdings and order history',
 ];
 
 export function Pricing() {

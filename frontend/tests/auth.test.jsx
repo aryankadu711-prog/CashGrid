@@ -53,3 +53,15 @@ it('offers another try when the server is down', async () => {
   openApp('/dashboard', { 'GET /api/auth/me': [500, { error: 'Something went wrong' }] });
   expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
 });
+
+it('shows the password while the eye is open', async () => {
+  openApp('/login', visitor);
+  const input = await screen.findByLabelText('Password');
+  await userEvent.type(input, 'correct horse');
+  expect(input.type).toBe('password');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+  expect([input.type, input.value]).toEqual(['text', 'correct horse']);
+  await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+  expect(input.type).toBe('password');
+});

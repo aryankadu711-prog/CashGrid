@@ -3,22 +3,21 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
 
 // A hook is a function that holds state and can be used by any component.
-// This one loads the stocks and the watchlist, and changes the watchlist.
+// This one loads the stocks and the five watchlists, and changes the watchlists.
 export function useMarket() {
   const { sessionExpired } = useAuth();
   const [status, setStatus] = useState('loading'); // 'loading', 'ready' or 'error'
   const [stocks, setStocks] = useState([]);
-  const [watched, setWatched] = useState([]); // symbols, in the order they were added
-  const [saving, setSaving] = useState([]); // symbols waiting for the server
+  const [lists, setLists] = useState([]); // such as [{ number: 1, name: 'Banks', symbols: ['SBIN'] }, …]
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setStatus('loading');
     try {
       // Both requests run at the same time, which is faster than one after the other.
-      const [market, watchlist] = await Promise.all([api('/stocks'), api('/watchlist')]);
+      const [market, watchlists] = await Promise.all([api('/stocks'), api('/watchlist')]);
       setStocks(market.stocks);
-      setWatched(watchlist.symbols);
+      setLists(watchlists.lists);
       setStatus('ready');
     } catch (err) {
       if (err.status === 401) sessionExpired();
@@ -30,28 +29,42 @@ export function useMarket() {
     load();
   }, [load]);
 
-  async function change(symbol, method, update) {
+  // Changes one list on the screen. update gets the old list and gives the new parts.
+  const updateList = (number, update) =>
+    setLists((all) => all.map((list) => (list.number === number ? { ...list, ...update(list) } : list)));
+
+  async function change(number, symbol, method, update) {
     setError('');
-    setSaving((list) => [...list, symbol]);
     try {
-      await api(`/watchlist/${encodeURIComponent(symbol)}`, { method });
-      setWatched(update); // only after the server has saved it
+      await api(`/watchlist/${number}/${encodeURIComponent(symbol)}`, { method });
+      // Only after the server has saved it. Taking the symbol out first keeps a double click from adding it twice.
+      updateList(number, ({ symbols }) => ({ symbols: update(symbols.filter((item) => item !== symbol)) }));
     } catch (err) {
       if (err.status === 401) sessionExpired();
       else setError(`Could not update your watchlist. ${err.message}`);
-    } finally {
-      setSaving((list) => list.filter((item) => item !== symbol));
     }
+  }
+
+  // The form shows the error itself, so this one throws it.
+  async function rename(number, name) {
+    try {
+      await api(`/watchlist/${number}`, { method: 'PATCH', body: { name } });
+    } catch (err) {
+      if (err.status === 401) return sessionExpired();
+      throw err;
+    }
+    updateList(number, () => ({ name }));
   }
 
   return {
     status,
     stocks,
-    watched,
-    saving,
+    lists,
     error,
+    clearError: () => setError(''),
     reload: load,
-    watch: (symbol) => change(symbol, 'PUT', (list) => [...list, symbol]),
-    unwatch: (symbol) => change(symbol, 'DELETE', (list) => list.filter((item) => item !== symbol)),
+    watch: (number, symbol) => change(number, symbol, 'PUT', (symbols) => [...symbols, symbol]),
+    unwatch: (number, symbol) => change(number, symbol, 'DELETE', (symbols) => symbols),
+    rename,
   };
 }

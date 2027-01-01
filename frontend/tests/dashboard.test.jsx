@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { asha, openApp, pricesOf } from './helpers/openApp.jsx';
+import { asha, openApp, pricesOf, watchlists } from './helpers/openApp.jsx';
 
 // The chart draws on a canvas, which these tests don't have. The browser check covers it.
 vi.mock('../src/components/StockChart.jsx', () => ({
@@ -17,7 +17,7 @@ const stocks = [
 const market = {
   'GET /api/auth/me': [200, { user: asha }],
   'GET /api/stocks': [200, { stocks }],
-  'GET /api/watchlist': [200, { symbols: ['TCS'] }],
+  'GET /api/watchlist': [200, watchlists('TCS')],
   'GET /api/holdings': [200, { holdings: [{ ...stocks[0], quantity: 100, investedPaise: 1_000_000 }] }],
   ...Object.fromEntries(
     stocks.map((stock) => [
@@ -66,24 +66,59 @@ it('searches all stocks by name and symbol', async () => {
   expect(screen.getByText('No stocks match “xyz”.')).toBeTruthy();
 });
 
-it('chooses a stock, then adds it to the watchlist and removes it', async () => {
-  openApp('/dashboard', { ...market, 'PUT /api/watchlist/INFY': [204], 'DELETE /api/watchlist/INFY': [204] });
+const openLists = (symbol) => userEvent.click(panel().getByRole('button', { name: `Choose watchlists for ${symbol}` }));
+
+it('adds a stock to one of the watchlists and removes it', async () => {
+  openApp('/dashboard', { ...market, 'PUT /api/watchlist/3/INFY': [204], 'DELETE /api/watchlist/3/INFY': [204] });
   await screen.findByRole('region', { name: 'Stocks' });
   await openTab('All');
   await userEvent.click(list().getByRole('button', { name: /INFY/ }));
   expect(panel().getByRole('heading', { name: 'Infosys' })).toBeTruthy();
 
-  await userEvent.click(panel().getByRole('button', { name: 'Add INFY to watchlist' }));
-  await userEvent.click(await panel().findByRole('button', { name: 'Remove INFY from watchlist' }));
-  expect(await panel().findByRole('button', { name: 'Add INFY to watchlist' })).toBeTruthy();
+  await openLists('INFY');
+  const box = (checked) => screen.findByRole('checkbox', { name: 'List 3', checked });
+  await userEvent.click(await box(false));
+  await box(true);
+  await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+  await openTab('Watchlist');
+  expect(symbols()).toEqual(['TCS']);
+  await openTab('List 3');
+  expect(symbols()).toEqual(['INFY']);
+
+  await openLists('INFY');
+  await userEvent.click(await box(true));
+  await box(false);
+  expect(list().getByText(/This list is empty/)).toBeTruthy();
 });
 
 it('leaves the watchlist alone when saving fails', async () => {
-  openApp('/dashboard', { ...market, 'DELETE /api/watchlist/TCS': [500, { error: 'Something went wrong' }] });
-  await userEvent.click(await screen.findByRole('button', { name: 'Remove TCS from watchlist' }));
+  openApp('/dashboard', { ...market, 'DELETE /api/watchlist/1/TCS': [500, { error: 'Something went wrong' }] });
+  await screen.findByRole('region', { name: 'Chosen stock' });
+  await openLists('TCS');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'List 1' }));
 
   expect((await screen.findByRole('alert')).textContent).toMatch(/Could not update your watchlist/);
   expect(symbols()).toEqual(['TCS']);
+});
+
+it('renames a watchlist, and shows why a name is refused', async () => {
+  const answers = { ...market, 'PATCH /api/watchlist/1': [400, { error: 'Please check the form', fields: { name: 'Another list has this name' } }] };
+  const rename = async (name) => {
+    const input = screen.getByLabelText('Name of this list');
+    await userEvent.clear(input);
+    await userEvent.type(input, `${name}{Enter}`);
+  };
+  openApp('/dashboard', answers);
+  await userEvent.click(await screen.findByRole('button', { name: 'Rename this list' }));
+  await rename('List 2');
+  expect((await screen.findByRole('alert')).textContent).toBe('Another list has this name');
+  expect(list().getByRole('button', { name: 'List 1' })).toBeTruthy();
+
+  cleanup();
+  openApp('/dashboard', { ...answers, 'PATCH /api/watchlist/1': [204] });
+  await userEvent.click(await screen.findByRole('button', { name: 'Rename this list' }));
+  await rename('My favourites');
+  expect(await list().findByRole('button', { name: 'My favourites' })).toBeTruthy();
 });
 
 it('switches to dark mode and remembers it', async () => {
