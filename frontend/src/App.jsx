@@ -4,6 +4,7 @@ import { MemberLayout } from './components/MemberLayout.jsx';
 import { PublicLayout } from './components/PublicLayout.jsx';
 import { MembersOnly, VisitorsOnly } from './components/RouteGuards.jsx';
 import { About } from './pages/About.jsx';
+import { Analytics } from './pages/Analytics.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Home } from './pages/Home.jsx';
 import { LogIn } from './pages/LogIn.jsx';
@@ -58,6 +59,7 @@ export function App() {
           />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/holdings" element={<Navigate to="/portfolio" replace />} />
+          <Route path="/analytics" element={<Analytics />} />
           <Route path="/orders" element={<Orders />} />
         </Route>
       </Route>
