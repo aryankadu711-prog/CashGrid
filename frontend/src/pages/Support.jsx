@@ -26,6 +26,11 @@ const questions = [
       'Open a stock, press the bell and choose a price. You get a message when the price gets there, and nothing is bought or sold. If you are away, the bell shows how many alerts went off.',
   },
   {
+    question: 'Who is Harshad?',
+    answer:
+      'Harshad is a chatbot, in the corner of every page once you log in. Ask about a price on any day, your own trades, or how something works. Harshad is a program that looks things up in CashGrid, not a person, and gives no advice on what to buy.',
+  },
+  {
     question: 'Why did my waiting order fail?',
     answer:
       'CashGrid does not set your cash or shares aside. If you no longer have enough of them when the price gets there, the order fails and the Orders page says why.',

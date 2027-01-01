@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { PricesProvider } from '../context/PricesContext.jsx';
 import { AlertsLink } from './AlertsLink.jsx';
 import { Avatar } from './Avatar.jsx';
+import { Chat } from './Chat.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
 import { Logo } from './Logo.jsx';
 import { MainNav } from './MainNav.jsx';
@@ -27,9 +28,9 @@ export function MemberLayout() {
 
   return (
     <PricesProvider>
-      {/* On phones, pb-20 leaves room for the menu at the bottom.
+      {/* On phones, pb-36 leaves room for the menu at the bottom and for Harshad above it.
           On computers, lg:pl-60 leaves room for the sidebar, which is lg:w-60 wide. */}
-      <div className="min-h-screen pb-20 lg:pb-6 lg:pl-60">
+      <div className="min-h-screen pb-36 lg:pb-24 lg:pl-60">
         <SkipLink />
         <Messages />
 
@@ -78,6 +79,8 @@ export function MemberLayout() {
           <p>Prices are simulated and are not real market prices.</p>
           <LiveStatus />
         </footer>
+
+        <Chat />
       </div>
     </PricesProvider>
   );

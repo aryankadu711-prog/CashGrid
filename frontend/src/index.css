@@ -96,3 +96,71 @@ h1,
 .font-serif {
   font-synthesis: none;
 }
+
+/* How Harshad the chatbot moves. The drawing is in components/Harshad.jsx. */
+.harshad * {
+  transform-box: fill-box; /* turn and stretch around each part's own middle */
+  transform-origin: center;
+}
+.harshad .harshad-arm {
+  transform-box: view-box;
+  transform-origin: 88px 104px; /* his shoulder */
+  transform: rotate(145deg); /* hidden behind him until he waves */
+}
+.harshad[data-mood='wave'] .harshad-arm {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .harshad-body {
+    animation: harshad-breathe 3.5s ease-in-out infinite;
+  }
+  .harshad-eyes {
+    animation: harshad-blink 4.5s infinite;
+  }
+  .harshad .harshad-arm {
+    transition: transform 0.35s;
+  }
+  .harshad[data-mood='wave'] .harshad-arm {
+    animation: harshad-wave 0.9s ease-in-out infinite;
+  }
+  .harshad[data-mood='think'] .harshad-head {
+    animation: harshad-think 1.6s ease-in-out infinite;
+  }
+  .harshad[data-mood='talk'] .harshad-mouth {
+    animation: harshad-talk 0.28s ease-in-out infinite alternate;
+  }
+  .chat-item {
+    animation: chat-arrive 0.25s ease-out;
+  }
+  .chat-dot {
+    animation: chat-dot 1s ease-in-out infinite;
+  }
+}
+
+@keyframes harshad-breathe {
+  50% { transform: translateY(2px); }
+}
+@keyframes harshad-blink {
+  0%, 94%, 100% { transform: none; }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes harshad-wave {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(16deg); }
+}
+@keyframes harshad-think {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes harshad-talk {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1.1); }
+}
+@keyframes chat-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes chat-dot {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: translateY(-4px); }
+}
