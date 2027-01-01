@@ -29,7 +29,11 @@ export const emptyMarket = {
   'GET /api/holdings': [200, { holdings: [] }],
 };
 
-export const nothingWaiting = { 'GET /api/orders/waiting': [200, { waiting: [], finished: [] }] };
+// What a new user gets, unless a test says otherwise.
+const nothingYet = {
+  'GET /api/orders/waiting': [200, { waiting: [], finished: [] }],
+  'GET /api/alerts': [200, { watching: [], reached: [] }],
+};
 
 afterEach(() => {
   cleanup();
@@ -42,7 +46,7 @@ afterEach(() => {
 // answers maps 'METHOD /path' to [status, body].
 export function openApp(url, answers) {
   vi.stubGlobal('fetch', async (path, { method }) => {
-    const [status, body] = { ...nothingWaiting, ...answers }[`${method} ${path}`];
+    const [status, body] = { ...nothingYet, ...answers }[`${method} ${path}`];
     return new Response(body && JSON.stringify(body), { status });
   });
   render(

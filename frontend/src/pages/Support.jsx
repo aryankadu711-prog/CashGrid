@@ -21,6 +21,11 @@ const questions = [
       'They wait for a price. A limit order buys when a price falls to yours, or sells when it rises to yours. A stop-loss sells when a price falls too far, and a target sells when it rises enough. Simulated prices only move while someone has CashGrid open, so that is when orders go through.',
   },
   {
+    question: 'How do price alerts work?',
+    answer:
+      'Open a stock, press the bell and choose a price. You get a message when the price gets there, and nothing is bought or sold. If you are away, the bell shows how many alerts went off.',
+  },
+  {
     question: 'Why did my waiting order fail?',
     answer:
       'CashGrid does not set your cash or shares aside. If you no longer have enough of them when the price gets there, the order fails and the Orders page says why.',
