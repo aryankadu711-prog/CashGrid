@@ -59,17 +59,17 @@ function Details({ symbol }) {
           <div>
             <h1 className="text-4xl sm:text-5xl">{stock.name}</h1>
             <p className="mt-1 text-muted">{stock.symbol}</p>
-            <p className="font-serif leading-none mt-6 text-6xl sm:text-7xl">{formatPaise(stock.pricePaise)}</p>
+            <p className="font-serif leading-none mt-6 text-6xl max-sm:mt-3 max-sm:text-5xl sm:text-7xl">{formatPaise(stock.pricePaise)}</p>
             <p className={`mt-3 tabular-nums ${change > 0 ? 'text-up' : change < 0 ? 'text-down' : 'text-muted'}`}>
               {formatChange(change)} ({formatPercent(change / stock.previousClosePaise)}) since yesterday
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 max-sm:w-full">
             <AlertButton stock={stock} />
             <button
               type="button"
               onClick={() => setOrder({ stock, side: 'BUY' })}
-              className="rounded-lg bg-action px-8 py-3 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90"
+              className="rounded-lg bg-action px-8 py-3 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90 max-sm:flex-1"
             >
               Buy
             </button>
@@ -91,18 +91,18 @@ function Details({ symbol }) {
           </div>
           <ChartPanel minutes={minutes} daily={daily} pricePaise={stock.pricePaise} />
           {/* The last day as text, also for people who can't see the chart. */}
-          <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
+          <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-4 tabular-nums max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3">
             <div>
               <dt className="text-sm text-muted">Highest in 1D</dt>
-              <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(Math.max(...all))}</dd>
+              <dd className="font-serif leading-none mt-1 text-2xl max-sm:text-xl">{formatPaise(Math.max(...all))}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Lowest in 1D</dt>
-              <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(Math.min(...all))}</dd>
+              <dd className="font-serif leading-none mt-1 text-2xl max-sm:text-xl">{formatPaise(Math.min(...all))}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Previous close</dt>
-              <dd className="font-serif leading-none mt-1 text-2xl">{formatPaise(stock.previousClosePaise)}</dd>
+              <dd className="font-serif leading-none mt-1 text-2xl max-sm:text-xl">{formatPaise(stock.previousClosePaise)}</dd>
             </div>
           </dl>
         </section>

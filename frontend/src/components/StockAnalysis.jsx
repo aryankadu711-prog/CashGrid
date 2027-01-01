@@ -50,7 +50,7 @@ export function StockAnalysis({ candles }) {
         </div>
       </div>
 
-      <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
+      <dl className="grid gap-x-6 gap-y-5 max-sm:grid-cols-2 sm:grid-cols-3">
         <div>
           <dt className="text-sm text-muted">50-day average</dt>
           <dd className="mt-1 font-serif text-2xl leading-none">{formatPaise(average50)}</dd>

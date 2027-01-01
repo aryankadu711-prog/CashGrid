@@ -33,23 +33,25 @@ export function ChartPanel({ minutes, daily, pricePaise }) {
   const source = isDaily ? daily : minutes; // the data that the chosen range needs
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div role="group" aria-label="Time range" className="flex gap-1.5">
+    // On phones the time ranges fill the first row, and the chart type moves below the chart, next to the zoom.
+    // max-sm:contents makes a box disappear, so that the things in it can be put in order with the rest.
+    <div className="max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-between max-sm:gap-y-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-sm:contents">
+        <div role="group" aria-label="Time range" className="flex gap-1.5 max-sm:phone-tabs">
           {ranges.map(({ name }) => (
             <PillButton key={name} pressed={range === name} onClick={() => setRange(name)}>
               {name}
             </PillButton>
           ))}
         </div>
-        <div role="group" aria-label="Chart type" className="flex gap-1.5">
+        <div role="group" aria-label="Chart type" className="flex gap-1.5 max-sm:order-2">
           <PillButton pressed={kind === 'line'} onClick={() => setKind('line')}>Line</PillButton>
           <PillButton pressed={kind === 'candles'} onClick={() => setKind('candles')}>Candles</PillButton>
         </div>
       </div>
 
       {/* The fixed height stops the page from jumping while a chart loads. */}
-      <div className="h-72 sm:h-96">
+      <div className="h-72 max-sm:order-1 max-sm:-mx-4 max-sm:h-64 max-sm:w-[calc(100%+2rem)] max-sm:shrink-0 sm:h-96">
         <LoadStatus status={source.status} what="chart" onRetry={source.reload} />
         {source.status === 'ready' && (
           <Suspense fallback={<LoadStatus status="loading" what="chart" />}>
@@ -68,8 +70,8 @@ export function ChartPanel({ minutes, daily, pricePaise }) {
         )}
       </div>
 
-      <div className="mt-3 flex min-h-9 flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Zoom" className="flex gap-1.5">
+      <div className="mt-3 flex min-h-9 flex-wrap items-center justify-between gap-3 max-sm:contents">
+        <div role="group" aria-label="Zoom" className="flex gap-1.5 max-sm:order-2">
           {zoomButtons.map(({ action, label, icon }) => (
             <button
               key={action}
@@ -86,7 +88,7 @@ export function ChartPanel({ minutes, daily, pricePaise }) {
           ))}
         </div>
         {isDaily && (
-          <div role="group" aria-label="Lines" className="flex flex-wrap items-center gap-1.5">
+          <div role="group" aria-label="Lines" className="flex flex-wrap items-center gap-1.5 max-sm:order-3 max-sm:w-full">
             <PillButton pressed={showAverage} onClick={() => setShowAverage(!showAverage)}>50-day average</PillButton>
             {isPro ? (
               <>
@@ -103,17 +105,17 @@ export function ChartPanel({ minutes, daily, pricePaise }) {
       </div>
 
       {isDaily && isPro && showBands && (
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-muted max-sm:order-4 max-sm:mt-0 max-sm:w-full">
           Price bands: prices mostly stay between the two gold lines. Outside them, the price made an unusual move.
         </p>
       )}
       {isDaily && isPro && showRsi && (
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-muted max-sm:order-4 max-sm:mt-0 max-sm:w-full">
           RSI, below the prices: above 70 the price rose fast in the last weeks, and below 30 it fell fast.
         </p>
       )}
       {kind === 'candles' && (
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-muted max-sm:order-4 max-sm:mt-0 max-sm:w-full">
           Each candle is {isDaily ? 'one day' : '15 minutes'}. Blue means the price rose, red means it
           fell. The thin lines show the highest and lowest price.
         </p>

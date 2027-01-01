@@ -32,10 +32,10 @@ export function Markets() {
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
             <h1 className="text-5xl sm:text-6xl">Markets</h1>
-            <p className="mt-2 text-muted">Colours show the change since yesterday. Lines show the latest prices.</p>
+            <p className="mt-2 text-muted max-sm:hidden">Colours show the change since yesterday. Lines show the latest prices.</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link to={`/compare?exchange=${exchange}`} className="font-medium text-link underline outline-link">
+            <Link to={`/compare?exchange=${exchange}`} className="font-medium text-link underline outline-link max-sm:hidden">
               Compare stocks
             </Link>
             <ExchangeSwitch exchange={exchange} onChange={setExchange} />
@@ -63,7 +63,7 @@ export function Markets() {
               ))}
             </div>
 
-            <ul aria-label="Stocks" className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+            <ul aria-label="Stocks" className="mt-5 grid grid-cols-2 gap-3 max-sm:grid-cols-1 max-sm:gap-0 max-sm:divide-y max-sm:divide-line max-sm:overflow-hidden max-sm:rounded-2xl max-sm:border max-sm:border-line max-sm:bg-card sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
               {shown.map((stock) => (
                 <li key={stock.symbol} className="min-w-0">
                   <StockCard stock={stock} trend={trends[stock.symbol] ?? []} />

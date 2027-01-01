@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useHarshad } from '../context/ChatContext.jsx';
 import { useHarshadTips } from '../hooks/useHarshadTips.js';
+import { useIsScrolled } from '../hooks/useIsScrolled.js';
 import { useSaved } from '../hooks/useSaved.js';
 import { calls, talkTime } from '../lib/harshad.js';
 import { ChatWindow } from './ChatWindow.jsx';
@@ -17,8 +18,12 @@ export function Chat() {
   const firstName = user.name.split(' ')[0];
   const [popUp, sendAway] = useHarshadTips({ firstName, pathname, symbol, isOff: !popsUp, isOpen });
   const openButton = useRef(null);
+  const isScrolled = useIsScrolled(40);
   // His entry after a login is the largest. For a tip he is smaller, and then he waits in the corner.
-  const size = popUp?.isHello ? 'w-52 sm:w-88' : popUp ? 'w-32 sm:w-52' : 'w-20 sm:w-32';
+  const size = popUp?.isHello ? 'w-52 sm:w-88' : popUp ? 'w-32 sm:w-52' : 'w-18 sm:w-32';
+  // On phones he stands in the corner at the top of a page, and looks around the edge below that,
+  // so that he is never in front of a chart.
+  const aside = isScrolled && !popUp ? 'max-sm:translate-x-[70%]' : '';
 
   function open(question) {
     sendAway();
@@ -79,10 +84,10 @@ export function Chat() {
         onClick={() => open()}
         aria-label="Chat with Harshad"
         title="Chat with Harshad"
-        className={`harshad-rise group pointer-events-auto relative shrink-0 rounded-2xl outline-offset-2 outline-link transition-[width] duration-700 ${size}`}
+        className={`harshad-rise group pointer-events-auto relative shrink-0 rounded-2xl outline-offset-2 outline-link transition-[width,translate] duration-700 ${size} ${aside}`}
       >
         <LivingHarshad popUp={popUp} />
-        {!popUp && <Call />}
+        {!popUp && !aside && <Call />}
       </button>
     </div>
   );
@@ -103,7 +108,9 @@ function Call() {
     <span
       key={number}
       aria-hidden="true"
-      className="chat-item absolute right-0 bottom-full mb-1 rounded-full rounded-br-sm bg-action px-3 py-1 text-xs font-semibold whitespace-nowrap text-action-ink shadow-lg"
+      className={`chat-item absolute right-0 bottom-full mb-1 rounded-full rounded-br-sm bg-action px-3 py-1 text-xs font-semibold whitespace-nowrap text-action-ink shadow-lg ${
+        number > 0 ? 'max-sm:hidden' : '' // on phones, one line is enough
+      }`}
     >
       {calls[number]}
     </span>

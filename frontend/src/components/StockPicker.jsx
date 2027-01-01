@@ -3,6 +3,7 @@ import { formatPaise } from '../lib/money.js';
 import { Change, changeOf } from './Change.jsx';
 import { ListSwitch } from './ListSwitch.jsx';
 
+const PHONE_ROWS = 8; // the same as in the class of the list below
 const tabs = ['Watchlist', 'Rising', 'Falling', 'All'];
 
 // Chooses which stocks to list. Searching always looks through all of them.
@@ -30,10 +31,12 @@ export function StockPicker({ stocks, lists, chosen, onChoose, onRename }) {
   const [tab, setTab] = useState(firstUsed ? 'Watchlist' : 'All');
   const [number, setNumber] = useState(firstUsed?.number ?? 1); // the watchlist that is open
   const [search, setSearch] = useState('');
+  const [showsAll, setShowsAll] = useState(false); // only matters on phones, where a long list makes a long page
 
   const text = search.trim().toLowerCase();
   const watchlist = lists.find((item) => item.number === number);
   const list = pickStocks({ stocks, watchedStocks: watchlist.stocks, tab, text });
+  const isCut = !text && !showsAll && list.length > PHONE_ROWS;
 
   return (
     <section aria-label="Stocks" className="flex min-h-0 flex-col p-3 sm:p-4">
@@ -56,7 +59,7 @@ export function StockPicker({ stocks, lists, chosen, onChoose, onRename }) {
               setTab(name);
               setSearch('');
             }}
-            className="rounded-full border border-line px-3 py-1 text-sm font-medium outline-offset-2 outline-link hover:bg-soft aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-action-ink"
+            className="rounded-full border border-line px-3 py-1 max-sm:flex-auto max-sm:px-2 text-sm font-medium outline-offset-2 outline-link hover:bg-soft aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-action-ink"
           >
             {name}
           </button>
@@ -77,7 +80,7 @@ export function StockPicker({ stocks, lists, chosen, onChoose, onRename }) {
         </p>
       )}
 
-      <ul className="min-h-0 overflow-y-auto">
+      <ul className={`min-h-0 overflow-y-auto ${isCut ? 'max-sm:[&>li:nth-child(n+9)]:hidden' : ''}`}>
         {list.map((stock) => (
           <li key={stock.symbol}>
             <button
@@ -100,6 +103,15 @@ export function StockPicker({ stocks, lists, chosen, onChoose, onRename }) {
           </li>
         ))}
       </ul>
+      {isCut && (
+        <button
+          type="button"
+          onClick={() => setShowsAll(true)}
+          className="mt-1 rounded-xl py-3 font-medium text-link -outline-offset-2 outline-link hover:bg-soft sm:hidden"
+        >
+          Show all {list.length} stocks
+        </button>
+      )}
     </section>
   );
 }

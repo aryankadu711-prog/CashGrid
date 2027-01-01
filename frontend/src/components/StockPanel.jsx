@@ -25,21 +25,21 @@ export function StockPanel({ stock, market, onBuy }) {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-sm:w-full">
           <WatchButton symbol={symbol} market={market} />
           <AlertButton stock={stock} />
           <button
             type="button"
             onClick={onBuy}
             aria-label={`Buy ${stock.symbol}`}
-            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90"
+            className="rounded-lg bg-action px-6 py-2.5 font-semibold text-action-ink outline-offset-2 outline-link hover:opacity-90 max-sm:flex-1"
           >
             Buy
           </button>
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 max-sm:mt-4">
         <ChartPanel minutes={minutes} daily={daily} pricePaise={stock.pricePaise} />
       </div>
     </section>
