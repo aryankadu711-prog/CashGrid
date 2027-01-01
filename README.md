@@ -17,6 +17,7 @@ A paper-trading app: practise buying and selling stocks with virtual money and l
 - **Trading:** buy and sell, with profit or loss and order history.
 - **Portfolio:** your best and worst stocks, and how your money is split between sectors.
 - **Analytics:** your total value day by day, and how your sales turned out.
+- **Account:** badges to win, a download of all your orders, and a fresh start whenever you want one.
 - **Live prices:** the server sends new simulated prices every 3 seconds.
 - **Stocks:** search, a personal watchlist, and a line or candle price chart for each stock.
 
@@ -137,6 +138,10 @@ All addresses start with `/api`. Everything except health, sign up, login and lo
 | `GET /orders`, `POST /orders` | List orders, or buy and sell |
 | `GET /holdings` | The stocks the user owns |
 | `GET /analytics` | The user's total value over time and the profit of each sale |
+| `GET /account`, `PATCH /account` | Badges and member details, or a new name |
+| `POST /account/password` | Change the password, which logs out all other devices |
+| `POST /account/start-again` | Delete all orders and stocks, and go back to ₹1,00,000 |
+| `GET /account/tradebook` | All orders as a CSV file |
 
 ## Deployment
 

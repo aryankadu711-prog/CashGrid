@@ -2,7 +2,7 @@ import { endSession, startSession } from '../middlewares/auth.middleware.js';
 import * as authService from '../services/auth.service.js';
 
 // Choose what the browser may see, so new private fields are never sent by accident.
-function publicUser(user) {
+export function publicUser(user) {
   return { id: user.id, name: user.name, email: user.email, cashPaise: user.cashPaise };
 }
 

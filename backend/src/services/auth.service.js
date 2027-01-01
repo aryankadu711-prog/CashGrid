@@ -5,7 +5,7 @@ import { User } from '../models/user.model.js';
 // A service holds the rules of the app. It knows nothing about requests or cookies.
 
 // Higher is slower, for us and for anyone trying to guess passwords.
-const HASH_ROUNDS = 12;
+export const HASH_ROUNDS = 12;
 
 // Compared against when the email is unknown, so that both kinds of failed login
 // take the same time and nobody can find out which emails have accounts.

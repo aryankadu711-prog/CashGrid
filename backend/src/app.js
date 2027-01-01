@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middlewares/error.middleware.js';
 import { serveFrontend } from './middlewares/serveFrontend.middleware.js';
+import { accountRouter } from './routes/account.routes.js';
 import { analyticsRouter } from './routes/analytics.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
@@ -27,6 +28,7 @@ app.use('/api/watchlist', watchlistRouter);
 app.use('/api/orders', orderRouter);
 app.use('/api/holdings', holdingRouter);
 app.use('/api/analytics', analyticsRouter);
+app.use('/api/account', accountRouter);
 app.use('/api', notFound); // an unknown /api address gets JSON, not a web page
 
 if (env.isProduction) {

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { PricesProvider } from '../context/PricesContext.jsx';
+import { Avatar } from './Avatar.jsx';
 import { LiveStatus } from './LiveStatus.jsx';
 import { Logo } from './Logo.jsx';
 import { MainNav } from './MainNav.jsx';
@@ -10,7 +11,7 @@ import { ThemeSwitch } from './ThemeSwitch.jsx';
 
 // The frame around every logged-in page. <Outlet /> is where the page appears.
 export function MemberLayout() {
-  const { logOut } = useAuth();
+  const { user, logOut } = useAuth();
   const [error, setError] = useState('');
 
   async function handleLogOut() {
@@ -35,12 +36,24 @@ export function MemberLayout() {
             <Logo />
           </div>
           <MainNav />
-          {/* An auto margin takes up the free space, so it pushes these two to the end. */}
-          <div className="ml-auto flex items-center gap-5 lg:mt-auto lg:ml-0 lg:justify-between lg:px-3">
+          {/* An auto margin takes up the free space, so it pushes these to the end. */}
+          <div className="ml-auto flex items-center gap-4 lg:mt-auto lg:ml-0 lg:flex-wrap lg:justify-between lg:gap-y-5 lg:px-3">
+            {/* Phones show only the circle. The name still tells screen readers what the link is. */}
+            <NavLink
+              to="/account"
+              aria-label={`Account of ${user.name}`}
+              className="order-last flex min-w-0 items-center gap-3 rounded-full outline-offset-2 outline-link lg:order-first lg:-mx-3 lg:w-[calc(100%+1.5rem)] lg:rounded-lg lg:px-3 lg:py-2.5 lg:hover:bg-soft lg:aria-[current=page]:bg-picked"
+            >
+              <Avatar name={user.name} className="size-9 text-sm" />
+              <span className="hidden min-w-0 lg:block">
+                <span className="block truncate font-medium">{user.name}</span>
+                <span className="block text-sm text-muted">Account</span>
+              </span>
+            </NavLink>
             <button
               type="button"
               onClick={handleLogOut}
-              className="font-medium whitespace-nowrap text-muted outline-offset-4 outline-link hover:text-ink"
+              className="hidden font-medium whitespace-nowrap text-muted lg:block outline-offset-4 outline-link hover:text-ink"
             >
               Log out
             </button>
