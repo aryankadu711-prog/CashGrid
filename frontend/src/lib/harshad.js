@@ -1,3 +1,13 @@
+// What he already said, kept until the browser tab is closed or somebody logs in again.
+export const greetedKey = 'harshad-said-hi';
+export const tipsKey = 'harshad-tips';
+
+// Call this after a login, so that he comes to say hi.
+export function greetAgain() {
+  sessionStorage.removeItem(greetedKey);
+  sessionStorage.removeItem(tipsKey);
+}
+
 // What Harshad says by himself. Each page has one tip, and a question that shows more.
 // To add a page, add a line here.
 const tips = {
@@ -15,6 +25,9 @@ export function tipFor(path, symbol) {
   if (symbol) return { text: `I know what ${symbol} cost on any day. Just ask!`, ask: `How did ${symbol} do in the last year?` };
   return tips[path] ?? null;
 }
+
+// The short lines above his head in the corner. They take turns.
+export const calls = ['Bolo, boss!', 'Got a doubt?', 'Let’s talk stocks!'];
 
 // Questions to start a chat with, which fit the page that is open.
 export function startQuestions(path, symbol) {

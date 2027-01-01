@@ -1,5 +1,6 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
+import { greetAgain } from '../lib/harshad.js';
 
 // Context shares the logged-in user with every page, without passing it down by hand.
 const AuthContext = createContext(null);
@@ -42,11 +43,13 @@ export function AuthProvider({ children }) {
       checkSession,
       async signUp(form) {
         const data = await api('/auth/signup', { method: 'POST', body: form });
+        greetAgain();
         setUser(data.user);
         setStatus('ready');
       },
       async logIn(form) {
         const data = await api('/auth/login', { method: 'POST', body: form });
+        greetAgain();
         setUser(data.user);
         setStatus('ready');
       },
