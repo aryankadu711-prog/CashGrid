@@ -37,6 +37,8 @@
   --color-up-soft: #e6eafc;
   --color-down: #c22f3d; /* a price that fell */
   --color-down-soft: #fdeaec;
+  --color-gold: #85590a; /* CashGrid Pro */
+  --color-gold-soft: #faeecf;
   --color-series-1: #3d54c4; /* the lines when comparing stocks, easy to tell apart for colour-blind people */
   --color-series-2: #c25a10;
   --color-series-3: #0f8a6a;
@@ -63,6 +65,8 @@
   --color-up-soft: #1f2740;
   --color-down: #ff7272;
   --color-down-soft: #3a1c20;
+  --color-gold: #f0c566;
+  --color-gold-soft: #37301c;
   --color-series-1: #5b7cf0;
   --color-series-2: #d9752b;
   --color-series-3: #1fa37c;

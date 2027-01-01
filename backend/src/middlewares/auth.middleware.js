@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import { User } from '../models/user.model.js';
+import { isPro, User } from '../models/user.model.js';
 import { HttpError } from './error.middleware.js';
 
 const COOKIE = 'cashgrid_session';
@@ -49,5 +49,11 @@ export async function findUser(cookies) {
 // The controller can then use req.user.
 export async function requireAuth(req, res, next) {
   req.user = await findUser(req.cookies);
+  next();
+}
+
+// Put this after requireAuth, in front of a route that only CashGrid Pro may use.
+export function requirePro(req, res, next) {
+  if (!isPro(req.user)) throw new HttpError(403, 'This is part of CashGrid Pro');
   next();
 }

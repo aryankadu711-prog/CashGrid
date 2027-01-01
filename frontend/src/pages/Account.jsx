@@ -5,6 +5,8 @@ import { Badges } from '../components/Badges.jsx';
 import { Funds } from '../components/Funds.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
 import { PageCard, PageTop } from '../components/Page.jsx';
+import { PlanRow } from '../components/PlanRow.jsx';
+import { ProBadge } from '../components/ProBadge.jsx';
 import { SettingsForm } from '../components/SettingsForm.jsx';
 import { StartAgain } from '../components/StartAgain.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -87,6 +89,7 @@ export function Account() {
           <Avatar name={user.name} className="size-16 text-2xl sm:size-24 sm:text-4xl" />
           <div className="min-w-0">
             <h1 className="text-4xl wrap-anywhere sm:text-6xl">{user.name}</h1>
+            {user.isPro && <ProBadge className="mt-2" />}
             <p className="mt-1 text-muted wrap-anywhere">{user.email}</p>
             {status === 'ready' && (
               <p className="text-sm text-muted">
@@ -96,6 +99,10 @@ export function Account() {
           </div>
         </div>
       </PageTop>
+
+      <PageCard className="mb-4">
+        <PlanRow />
+      </PageCard>
 
       <div className="mx-auto grid max-w-6xl gap-4 px-4 sm:px-8 lg:grid-cols-2">
         <Funds cashPaise={user.cashPaise} account={holdings} />
@@ -142,7 +149,7 @@ export function Account() {
             onSave={savePassword}
           />
         </Setting>
-        <Setting title="Start again with ₹1,00,000">
+        <Setting title="Start again with fresh cash">
           <StartAgain
             onDone={() => {
               refresh();

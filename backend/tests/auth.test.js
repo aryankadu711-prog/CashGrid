@@ -22,6 +22,7 @@ describe('sign up', () => {
       name: 'Asha',
       email: 'asha@example.com',
       cashPaise: 1_00_00_000,
+      isPro: false,
     });
 
     const me = await agent.get('/api/auth/me');

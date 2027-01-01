@@ -82,6 +82,16 @@ export const topics = [
     link: { to: '/account', label: 'Open Account' },
   },
   {
+    words: ['cashgrid pro', 'pro plan', 'pro', 'subscription', 'subscribe', 'upgrade', 'premium', 'free trial', 'pricing', 'cancel my plan', 'cancel my subscription', 'credit card', 'debit card', 'upi'],
+    text: 'CashGrid Pro adds price bands and RSI on charts, a Pro report about your trading, and a fresh start with up to ₹50,00,000 of virtual cash. You can try it free for 7 days. Payments run in test mode, so no real money is taken, and you can cancel at any time on the Pro page.',
+    link: { to: '/pro', label: 'See CashGrid Pro' },
+  },
+  {
+    words: ['rsi', 'price band', 'price bands', 'bollinger'],
+    text: 'These are two Pro tools on charts. RSI goes from 0 to 100: above 70 a price rose fast lately, and below 30 it fell fast. Price bands show where the price usually stays, so a price outside the bands made an unusual move. Neither can tell what happens next.',
+    link: { to: '/pro', label: 'See CashGrid Pro' },
+  },
+  {
     words: ['password', 'change password', 'forgot password', 'forgot my password'],
     text: 'You can change your password on the Account page, if you know the old one. A forgotten password can’t be reset yet. The eye button in a password box shows what you typed.',
     link: { to: '/account', label: 'Open Account' },

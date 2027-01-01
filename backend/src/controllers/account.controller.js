@@ -1,4 +1,6 @@
 import { startSession } from '../middlewares/auth.middleware.js';
+import { HttpError } from '../middlewares/error.middleware.js';
+import { isPro, STARTING_CASH_PAISE } from '../models/user.model.js';
 import * as accountService from '../services/account.service.js';
 import { publicUser } from './auth.controller.js';
 
@@ -18,7 +20,9 @@ export async function changePassword(req, res) {
 }
 
 export async function startAgain(req, res) {
-  const user = await accountService.startAgain(req.user.id);
+  const { cashPaise } = req.body;
+  if (cashPaise > STARTING_CASH_PAISE && !isPro(req.user)) throw new HttpError(403, 'This is part of CashGrid Pro');
+  const user = await accountService.startAgain(req.user.id, cashPaise);
   res.json({ user: publicUser(user) });
 }
 

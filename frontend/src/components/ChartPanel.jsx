@@ -1,7 +1,10 @@
 import { lazy, Suspense, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { useAuth } from '../context/AuthContext.jsx';
 import { ranges } from '../lib/ranges.js';
 import { LoadStatus } from './LoadStatus.jsx';
 import { PillButton } from './PillButton.jsx';
+import { ProBadge } from './ProBadge.jsx';
 
 // The chart library is large, so the browser downloads it after the rest of the page.
 const StockChart = lazy(() => import('./StockChart.jsx').then((file) => ({ default: file.StockChart })));
@@ -20,7 +23,10 @@ const noPrices = [];
 export function ChartPanel({ minutes, daily, pricePaise }) {
   const [range, setRange] = useState('1D');
   const [kind, setKind] = useState('line');
+  const { isPro } = useAuth().user;
   const [showAverage, setShowAverage] = useState(false);
+  const [showBands, setShowBands] = useState(false);
+  const [showRsi, setShowRsi] = useState(false);
   const chart = useRef(null);
 
   const isDaily = range !== '1D';
@@ -55,6 +61,8 @@ export function ChartPanel({ minutes, daily, pricePaise }) {
               kind={kind}
               pricePaise={pricePaise}
               showAverage={showAverage}
+              showBands={isPro && showBands}
+              showRsi={isPro && showRsi}
             />
           </Suspense>
         )}
@@ -78,10 +86,32 @@ export function ChartPanel({ minutes, daily, pricePaise }) {
           ))}
         </div>
         {isDaily && (
-          <PillButton pressed={showAverage} onClick={() => setShowAverage(!showAverage)}>50-day average</PillButton>
+          <div role="group" aria-label="Lines" className="flex flex-wrap items-center gap-1.5">
+            <PillButton pressed={showAverage} onClick={() => setShowAverage(!showAverage)}>50-day average</PillButton>
+            {isPro ? (
+              <>
+                <PillButton pressed={showBands} onClick={() => setShowBands(!showBands)}>Price bands</PillButton>
+                <PillButton pressed={showRsi} onClick={() => setShowRsi(!showRsi)}>RSI</PillButton>
+              </>
+            ) : (
+              <Link to="/pro" className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-sm font-medium outline-offset-2 outline-link hover:bg-soft">
+                Bands and RSI <ProBadge />
+              </Link>
+            )}
+          </div>
         )}
       </div>
 
+      {isDaily && isPro && showBands && (
+        <p className="mt-3 text-sm text-muted">
+          Price bands: prices mostly stay between the two gold lines. Outside them, the price made an unusual move.
+        </p>
+      )}
+      {isDaily && isPro && showRsi && (
+        <p className="mt-3 text-sm text-muted">
+          RSI, below the prices: above 70 the price rose fast in the last weeks, and below 30 it fell fast.
+        </p>
+      )}
       {kind === 'candles' && (
         <p className="mt-3 text-sm text-muted">
           Each candle is {isDaily ? 'one day' : '15 minutes'}. Blue means the price rose, red means it
