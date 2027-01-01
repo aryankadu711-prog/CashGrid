@@ -8,15 +8,20 @@ import { validateBody } from '../middlewares/validate.middleware.js';
 
 const email = z.string('Enter your email').trim().toLowerCase().pipe(z.email('Enter a valid email'));
 
-const signUpSchema = z.object({
-  name: z.string('Enter your name').trim().min(1, 'Enter your name').max(60, 'Use 60 characters or fewer'),
-  email,
-  password: z
-    .string('Enter a password')
-    .min(8, 'Use at least 8 characters')
-    // bcrypt ignores everything after 72 bytes, so refuse it instead.
-    .refine((value) => Buffer.byteLength(value) <= 72, 'Use a shorter password'),
-});
+// The Account page uses these two rules too.
+export const nameRule = z
+  .string('Enter your name')
+  .trim()
+  .min(1, 'Enter your name')
+  .max(60, 'Use 60 characters or fewer');
+
+export const passwordRule = z
+  .string('Enter a password')
+  .min(8, 'Use at least 8 characters')
+  // bcrypt ignores everything after 72 bytes, so refuse it instead.
+  .refine((value) => Buffer.byteLength(value) <= 72, 'Use a shorter password');
+
+const signUpSchema = z.object({ name: nameRule, email, password: passwordRule });
 
 const logInSchema = z.object({
   email,
@@ -32,7 +37,7 @@ function visitorKey(req) {
 }
 
 // Slows down anyone trying to guess passwords.
-const limiter = rateLimit({
+export const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: true,

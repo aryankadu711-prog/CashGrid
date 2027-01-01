@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 // Money is stored in paise as a whole number: 1 rupee = 100 paise.
-const STARTING_CASH_PAISE = 1_00_000 * 100;
+export const STARTING_CASH_PAISE = 1_00_000 * 100;
 
 const userSchema = new mongoose.Schema(
   {
@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     // select: false leaves the hash out of every query that doesn't ask for it.
     passwordHash: { type: String, required: true, select: false },
+    passwordChangedAt: Date, // empty until the first change
     cashPaise: {
       type: Number,
       required: true,
