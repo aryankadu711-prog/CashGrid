@@ -77,23 +77,14 @@ it('pops up with a tip on a new page, and stays away when asked', async () => {
   expect(localStorage.getItem('harshad-pops-up')).toBe('off');
 });
 
-it('answers a question from the card on the dashboard', async () => {
-  openApp('/dashboard', answers);
-  const card = within(await screen.findByRole('region', { name: 'Ask me anything, Asha' }));
-  await userEvent.click(card.getByRole('button', { name: 'Sum up my trading' }));
-  const chat = within(screen.getByRole('dialog', { name: 'Chat with Harshad' }));
-  expect(await chat.findByText('5 ITC, worth ₹2,000.00')).toBeTruthy();
-  expect(screen.queryByText('Hi Asha, I’m Harshad!')).toBeNull();
-});
-
 it('reads answers aloud when the voice is on', async () => {
   const speechSynthesis = { speak: vi.fn(), cancel: vi.fn(), getVoices: () => [{ name: 'Rishi', lang: 'en-IN' }] };
   vi.stubGlobal('speechSynthesis', speechSynthesis);
   vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(text) { this.text = text; } });
   openApp('/orders', answers);
   await userEvent.click(await screen.findByRole('button', { name: 'Chat with Harshad' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Voice off' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Read answers aloud' }));
   await userEvent.click(screen.getByRole('button', { name: 'Sum up my trading' }));
   await waitFor(() => expect(speechSynthesis.speak).toHaveBeenCalled());
-  expect(speechSynthesis.speak.mock.calls[0][0]).toMatchObject({ text: 'You own 1 stock:\n 5 ITC, worth ₹2,000.00', voice: { name: 'Rishi' } });
+  expect(speechSynthesis.speak.mock.calls[0][0]).toMatchObject({ text: 'You own 1 stock:\n 5 ITC, worth ₹2,000.00', voice: { name: 'Rishi' }, rate: 1.3 });
 });

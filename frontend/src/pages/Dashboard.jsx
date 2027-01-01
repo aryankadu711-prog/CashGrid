@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { AccountSummary } from '../components/AccountSummary.jsx';
-import { AskHarshad } from '../components/AskHarshad.jsx';
 import { ExchangeBar } from '../components/ExchangeSwitch.jsx';
 import { Greeting } from '../components/Greeting.jsx';
 import { LoadStatus } from '../components/LoadStatus.jsx';
@@ -61,10 +60,6 @@ export function Dashboard() {
           onRetry={account.reload}
         />
       </PageTop>
-
-      <div className="mx-auto max-w-6xl sm:px-8 sm:pb-4">
-        <AskHarshad />
-      </div>
 
       <PageCard>
         <ExchangeBar exchange={exchange} onChange={setExchange} />
